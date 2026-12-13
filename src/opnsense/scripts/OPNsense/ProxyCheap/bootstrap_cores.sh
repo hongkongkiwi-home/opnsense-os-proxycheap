@@ -1,5 +1,5 @@
 #!/bin/sh
-# OPNsense configd wrapper to install/update xray-core safely without touching os-selfservicevpn configs.
+# OPNsense configd wrapper to install/update xray-core safely without touching os-stealth-tunnels configs.
 set -eu
 if [ -x /usr/local/opnsense/scripts/OPNsense/ProxyCheap/install_cores_impl.sh ]; then
   exec /usr/local/opnsense/scripts/OPNsense/ProxyCheap/install_cores_impl.sh --json "$@"

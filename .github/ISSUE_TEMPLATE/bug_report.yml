@@ -33,7 +33,7 @@ body:
         - Transparent PF Redirect & Dedicated Xray-core
         - Local SOCKS5 / HTTP Proxy Listeners
         - Source Rules / Routing Profiles / Lists
-        - os-selfservicevpn Integration / Coexistence
+        - os-stealth-tunnels Integration / Coexistence
         - Installer / Packaging
     validations:
       required: true

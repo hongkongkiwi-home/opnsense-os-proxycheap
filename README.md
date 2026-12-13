@@ -48,10 +48,10 @@
   - **Source Rules**: Match OPNsense interfaces, IP/CIDR subnets, or Firewall Aliases → specific proxy, Routing Profile, Direct WAN, or Block.
   - **Routing Profiles & Lists**: Curated Preset Lists (countries, AI services, streaming, split-tunnel, adblock) + Custom Inline/URL/ASN Lists.
 - **Native OPNsense Integration**: Lives under **Services → Proxy-Cheap**, persists in `/conf/config.xml`, includes a Dashboard Widget (`ProxyCheap`), and ships `proxycheap_syslog()` + `OPNsense/Syslog/local/proxycheap.conf`.
-- **Coexistence & Integration with `os-selfservicevpn`**:
-  - Strictly isolated resources: PF anchor `proxycheap`, config `/usr/local/etc/proxycheap/xray.json`, PID `/var/run/proxycheap-xray.pid`, Xray API port `10086`, tproxy port `12346` (vs `selfservicevpn`'s `10085`/`12345`), and `/var/db/proxycheap*`.
-  - PF rules automatically exclude `awg*` interfaces and `selfservicevpn` listen ports/exit IPs.
-  - Opt-in **Sync to Self-Service VPN Exit Nodes** upserts Proxy-Cheap proxies into `OPNsense\SelfServiceVPN\ExitNode` using deterministic `pc-<id>` tags so client/profile UUID links stay intact across credential/port/protocol updates.
+- **Coexistence & Integration with `os-stealth-tunnels`**:
+  - Strictly isolated resources: PF anchor `proxycheap`, config `/usr/local/etc/proxycheap/xray.json`, PID `/var/run/proxycheap-xray.pid`, Xray API port `10086`, tproxy port `12346` (vs `stealthtunnels`'s `10085`/`12345`), and `/var/db/proxycheap*`.
+  - PF rules automatically exclude `awg*` interfaces and `stealthtunnels` listen ports/exit IPs.
+  - Opt-in **Sync to Stealth Tunnels Exit Nodes** upserts Proxy-Cheap proxies into `OPNsense\StealthTunnels\ExitNode` using deterministic `pc-<id>` tags so client/profile UUID links stay intact across credential/port/protocol updates.
 
 ---
 
@@ -67,7 +67,7 @@ flowchart LR
 
 ## Why `PF rdr` + `xray-core`?
 
-Proxy-Cheap only provides **SOCKS5 and HTTP/HTTPS CONNECT** proxy endpoints (Layer 5/7), not Layer 3 VPN tunnels (WireGuard/OpenVPN). FreeBSD `PF` operates on IP packets and cannot execute SOCKS5/HTTP handshakes or read TLS SNI / HTTP Host headers. Turning `transparent_enabled` **OFF** disables all `PF rdr` rules if you only want local SOCKS5/HTTP proxy ports or `os-selfservicevpn` Exit Node sync.
+Proxy-Cheap only provides **SOCKS5 and HTTP/HTTPS CONNECT** proxy endpoints (Layer 5/7), not Layer 3 VPN tunnels (WireGuard/OpenVPN). FreeBSD `PF` operates on IP packets and cannot execute SOCKS5/HTTP handshakes or read TLS SNI / HTTP Host headers. Turning `transparent_enabled` **OFF** disables all `PF rdr` rules if you only want local SOCKS5/HTTP proxy ports or `os-stealth-tunnels` Exit Node sync.
 
 ---
 

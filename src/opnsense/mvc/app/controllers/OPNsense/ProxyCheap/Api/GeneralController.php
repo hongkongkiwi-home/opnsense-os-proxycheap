@@ -97,13 +97,13 @@ class GeneralController extends ApiMutableModelControllerBase
         return is_array($decoded) ? $decoded : ['ok' => false, 'raw' => $raw];
     }
 
-    public function syncSelfServiceVpnAction()
+    public function syncStealthTunnelsAction()
     {
         if (!$this->request->isPost()) {
             return ['ok' => false, 'error' => 'POST required'];
         }
         $backend = new Backend();
-        $raw = trim((string)$backend->configdRun('proxycheap syncselfservicevpn'));
+        $raw = trim((string)$backend->configdRun('proxycheap syncstealthtunnels'));
         $decoded = json_decode($raw, true);
         return is_array($decoded) ? $decoded : ['ok' => false, 'raw' => $raw];
     }
@@ -113,7 +113,7 @@ class GeneralController extends ApiMutableModelControllerBase
         return [
             'ok' => true,
             'account' => ProxyResolver::loadAccountState(),
-            'selfservicevpn_installed' => class_exists('\OPNsense\SelfServiceVPN\ExitNode'),
+            'stealthtunnels_installed' => class_exists('\OPNsense\StealthTunnels\ExitNode'),
         ];
     }
 

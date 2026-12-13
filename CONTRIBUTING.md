@@ -36,7 +36,7 @@ sh -n scripts/*.sh src/opnsense/scripts/OPNsense/ProxyCheap/*.sh
 
 ## Coding & Safety Guidelines
 
-- **Safe defaults first** — plugin enablement, transparent PF redirect, IPv6 redirect, auto-whitelist, and `os-selfservicevpn` sync default to OFF.
+- **Safe defaults first** — plugin enablement, transparent PF redirect, IPv6 redirect, auto-whitelist, and `os-stealth-tunnels` sync default to OFF.
 - **No secrets in `argv` or git** — pass API keys, secrets, JWTs, and proxy passwords via `curl -K -` stdin or `0600` temp files.
-- **Preserve `os-selfservicevpn` isolation** — never touch `/usr/local/etc/xray/config.json`, `/usr/local/etc/rc.d/xray`, ports `10085`/`12345`, or `awg*` interfaces.
+- **Preserve `os-stealth-tunnels` isolation** — never touch `/usr/local/etc/xray/config.json`, `/usr/local/etc/rc.d/xray`, ports `10085`/`12345`, or `awg*` interfaces.
 - **Commit messages** — follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, `ci:`).

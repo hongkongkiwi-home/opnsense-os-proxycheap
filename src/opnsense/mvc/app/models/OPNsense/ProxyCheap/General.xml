@@ -41,10 +41,10 @@
             <Default>0</Default>
             <Required>Y</Required>
         </auto_whitelist_wan>
-        <sync_to_selfservicevpn type="BooleanField">
+        <sync_to_stealthtunnels type="BooleanField">
             <Default>0</Default>
             <Required>Y</Required>
-        </sync_to_selfservicevpn>
+        </sync_to_stealthtunnels>
         <default_proxy_uuid type="TextField">
             <Default></Default>
             <Required>N</Required>

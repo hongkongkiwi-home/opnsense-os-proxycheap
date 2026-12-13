@@ -6,7 +6,7 @@ use std::process::Command;
 pub const DEFAULT_ACCOUNT_FILE: &str = "/var/db/proxycheap_account.json";
 pub const DEFAULT_SYNC_PAYLOAD: &str = "/var/db/proxycheap_sync_payload.json";
 const SYNC_PROXIES_PHP: &str = "/usr/local/opnsense/scripts/OPNsense/ProxyCheap/sync_proxies.php";
-const SYNC_SSVPN_PHP: &str = "/usr/local/opnsense/scripts/OPNsense/ProxyCheap/sync_selfservicevpn.php";
+const SYNC_STEALTHTUNNELS_PHP: &str = "/usr/local/opnsense/scripts/OPNsense/ProxyCheap/sync_stealthtunnels.php";
 
 pub fn detect_wan_ipv4() -> Option<String> {
     let out = Command::new("curl")
@@ -126,7 +126,7 @@ pub fn sync_account(cfg: &PluginConfig, invoke_php: bool) -> Result<Value, Strin
     crate::write_atomic(DEFAULT_SYNC_PAYLOAD, &payload_str, 0o600)?;
 
     let mut php_sync_result = Value::Null;
-    let mut ssvpn_sync_result = Value::Null;
+    let mut stealthtunnels_sync_result = Value::Null;
     if invoke_php {
         if std::path::Path::new(SYNC_PROXIES_PHP).is_file() {
             let out = Command::new("php")
@@ -136,13 +136,13 @@ pub fn sync_account(cfg: &PluginConfig, invoke_php: bool) -> Result<Value, Strin
             let txt = String::from_utf8_lossy(&out.stdout).trim().to_string();
             php_sync_result = serde_json::from_str(&txt).unwrap_or_else(|_| json!({ "raw": txt, "ok": out.status.success() }));
         }
-        if cfg.general.sync_to_selfservicevpn && std::path::Path::new(SYNC_SSVPN_PHP).is_file() {
+        if cfg.general.sync_to_stealthtunnels && std::path::Path::new(SYNC_STEALTHTUNNELS_PHP).is_file() {
             let out = Command::new("php")
-                .args([SYNC_SSVPN_PHP, DEFAULT_SYNC_PAYLOAD])
+                .args([SYNC_STEALTHTUNNELS_PHP, DEFAULT_SYNC_PAYLOAD])
                 .output()
-                .map_err(|e| format!("failed to run sync_selfservicevpn.php: {e}"))?;
+                .map_err(|e| format!("failed to run sync_stealthtunnels.php: {e}"))?;
             let txt = String::from_utf8_lossy(&out.stdout).trim().to_string();
-            ssvpn_sync_result = serde_json::from_str(&txt).unwrap_or_else(|_| json!({ "raw": txt, "ok": out.status.success() }));
+            stealthtunnels_sync_result = serde_json::from_str(&txt).unwrap_or_else(|_| json!({ "raw": txt, "ok": out.status.success() }));
         }
     }
 
@@ -150,7 +150,7 @@ pub fn sync_account(cfg: &PluginConfig, invoke_php: bool) -> Result<Value, Strin
         "ok": true,
         "account": account_summary,
         "sync": php_sync_result,
-        "selfservicevpn_sync": ssvpn_sync_result,
+        "stealthtunnels_sync": stealthtunnels_sync_result,
     }))
 }
 

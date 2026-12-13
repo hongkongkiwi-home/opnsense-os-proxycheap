@@ -47,10 +47,10 @@
         <help>Automatically add the router's public IPv4 to IP-whitelisted Proxy-Cheap proxies during sync.</help>
     </field>
     <field>
-        <id>general.sync_to_selfservicevpn</id>
-        <label>Sync to Self-Service VPN Exit Nodes</label>
+        <id>general.sync_to_stealthtunnels</id>
+        <label>Sync to Stealth Tunnels Exit Nodes</label>
         <type>checkbox</type>
-        <help>When os-selfservicevpn is installed, automatically upsert synced Proxy-Cheap proxies into Exit Nodes (tag prefix pc-).</help>
+        <help>When os-stealth-tunnels is installed, automatically upsert synced Proxy-Cheap proxies into Exit Nodes (tag prefix pc-).</help>
     </field>
     <field>
         <id>general.default_proxy_uuid</id>
@@ -77,20 +77,20 @@
         <id>general.transparent_enabled</id>
         <label>Enable Transparent PF Redirect</label>
         <type>checkbox</type>
-        <help>When enabled, captures TCP traffic from selected LAN/VLAN interfaces via PF rdr into dedicated Xray-core dokodemo-door. Turn OFF for explicit local proxy or os-selfservicevpn sync only.</help>
+        <help>When enabled, captures TCP traffic from selected LAN/VLAN interfaces via PF rdr into dedicated Xray-core dokodemo-door. Turn OFF for explicit local proxy or os-stealth-tunnels sync only.</help>
     </field>
     <field>
         <id>general.capture_interfaces</id>
         <label>Capture Interfaces (CSV)</label>
         <type>text</type>
-        <help>Logical OPNsense interface keys separated by commas (e.g. lan,opt1). Self-Service VPN awg* interfaces are automatically excluded.</help>
+        <help>Logical OPNsense interface keys separated by commas (e.g. lan,opt1). Stealth Tunnels awg* interfaces are automatically excluded.</help>
     </field>
     <field>
         <id>general.tproxy_port</id>
         <label>Transparent Redirect Port</label>
         <type>text</type>
         <advanced>true</advanced>
-        <help>Default 12346 (isolated from os-selfservicevpn's 12345).</help>
+        <help>Default 12346 (isolated from os-stealth-tunnels's 12345).</help>
     </field>
     <field>
         <id>general.local_proxy_enabled</id>
@@ -169,13 +169,13 @@
         <label>Xray Config Path</label>
         <type>text</type>
         <advanced>true</advanced>
-        <help>Isolated from os-selfservicevpn (/usr/local/etc/xray/config.json).</help>
+        <help>Isolated from os-stealth-tunnels (/usr/local/etc/xray/config.json).</help>
     </field>
     <field>
         <id>general.xray_api_port</id>
         <label>Xray API Port</label>
         <type>text</type>
         <advanced>true</advanced>
-        <help>Default 10086 (isolated from os-selfservicevpn's 10085).</help>
+        <help>Default 10086 (isolated from os-stealth-tunnels's 10085).</help>
     </field>
 </form>

@@ -73,7 +73,7 @@ fn is_excluded_tunnel_iface(cfg: &PluginConfig, dev: &str) -> bool {
     if EXCLUDED_PREFIXES.iter().any(|p| dev.starts_with(p)) {
         return true;
     }
-    !cfg.selfservicevpn.awg_interface.is_empty() && dev == cfg.selfservicevpn.awg_interface
+    !cfg.stealthtunnels.awg_interface.is_empty() && dev == cfg.stealthtunnels.awg_interface
 }
 
 fn resolve_source_ips(cfg: &PluginConfig, rule: &SourceRuleConfig) -> Vec<String> {
@@ -718,7 +718,7 @@ pub fn render_pf_anchor(cfg: &PluginConfig) -> String {
             }
         }
     }
-    for host in &cfg.selfservicevpn.exit_hosts {
+    for host in &cfg.stealthtunnels.exit_hosts {
         if is_safe_pf_host_or_cidr(host) && host.parse::<std::net::IpAddr>().is_ok() {
             table_entries.insert(host.clone());
         }

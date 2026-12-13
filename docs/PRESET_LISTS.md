@@ -8,7 +8,7 @@
    ```text
    https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-proxycheap/lists/<format>/<category>/<id>.<ext>
    ```
-2. **Local Daemon Sync** — `proxycheap-daemon sync-lists` caches referenced preset and custom lists under `/var/db/proxycheap/lists/<category>/<id>.txt` and tracks metadata in `/var/db/proxycheap/lists_meta.json`. When `os-selfservicevpn` is installed, `lists.rs` also falls back to reading `/var/db/selfservicevpn/lists/` to avoid duplicating disk usage.
+2. **Local Daemon Sync** — `proxycheap-daemon sync-lists` caches referenced preset and custom lists under `/var/db/proxycheap/lists/<category>/<id>.txt` and tracks metadata in `/var/db/proxycheap/lists_meta.json`. When `os-stealth-tunnels` is installed, `lists.rs` also falls back to reading `/var/db/stealthtunnels/lists/` to avoid duplicating disk usage.
 
 ## Categories
 

@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 
 pub const DEFAULT_LISTS_DIR: &str = "/var/db/proxycheap/lists";
-pub const SHARED_SSVPN_LISTS_DIR: &str = "/var/db/selfservicevpn/lists";
+pub const SHARED_STEALTHTUNNELS_LISTS_DIR: &str = "/var/db/stealthtunnels/lists";
 pub const CATALOG_JSON: &str = include_str!("../../lists/catalog.json");
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -160,8 +160,8 @@ pub fn resolve_list_entries(cfg: &PluginConfig, list_ref: &str) -> Vec<String> {
     if let Some(entries) = read_list_file(DEFAULT_LISTS_DIR, cat, id) {
         return entries;
     }
-    // Reuse os-selfservicevpn's synced preset lists if present on the router.
-    if let Some(entries) = read_list_file(SHARED_SSVPN_LISTS_DIR, cat, id) {
+    // Reuse os-stealth-tunnels's synced preset lists if present on the router.
+    if let Some(entries) = read_list_file(SHARED_STEALTHTUNNELS_LISTS_DIR, cat, id) {
         return entries;
     }
     let catalog = load_catalog();

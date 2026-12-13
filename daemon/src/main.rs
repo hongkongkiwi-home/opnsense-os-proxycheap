@@ -157,7 +157,7 @@ fn restart_xray(bin: &str, cfg_path: &str) -> Result<(), String> {
     if !Path::new(bin).is_file() {
         return Err(format!("xray binary not found at {bin}"));
     }
-    // Dedicated daemonized xray instance isolated from os-selfservicevpn's /usr/local/etc/rc.d/xray
+    // Dedicated daemonized xray instance isolated from os-stealth-tunnels's /usr/local/etc/rc.d/xray
     let status = Command::new("/usr/sbin/daemon")
         .args([
             "-f",
@@ -233,7 +233,7 @@ fn cmd_reconfigure(config_xml: &str) -> Result<serde_json::Value, String> {
         "xray_restarted": xray_restarted,
         "xray_error": xray_err,
         "pf_loaded": pf_ok,
-        "selfservicevpn_detected": cfg.selfservicevpn.installed,
+        "stealthtunnels_detected": cfg.stealthtunnels.installed,
     }))
 }
 
@@ -351,7 +351,7 @@ fn main() {
                 "local_proxy_enabled": cfg.general.local_proxy_enabled,
                 "proxy_total": cfg.proxies.len(),
                 "proxy_healthy": healthy,
-                "selfservicevpn_installed": cfg.selfservicevpn.installed,
+                "stealthtunnels_installed": cfg.stealthtunnels.installed,
                 "account": account,
             }))
         }

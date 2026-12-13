@@ -14,7 +14,7 @@ class IndexController extends BaseIndexController
         $this->view->dialogSourceRule = $this->getForm('dialogSourceRule');
         $this->view->dialogRoutingList = $this->getForm('dialogRoutingList');
         $this->view->dialogRoutingProfile = $this->getForm('dialogRoutingProfile');
-        $this->view->selfServiceVpnInstalled = class_exists('\OPNsense\SelfServiceVPN\ExitNode');
+        $this->view->stealthTunnelsInstalled = class_exists('\OPNsense\StealthTunnels\ExitNode');
         $this->view->pick('OPNsense/ProxyCheap/index');
     }
 

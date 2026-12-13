@@ -1,0 +1,40 @@
+# OPNsense Proxy-Cheap (`os-proxycheap`)
+
+> Native OPNsense plugin and lightweight Rust daemon (`proxycheap-daemon`) to authenticate with Proxy-Cheap, sync upstream SOCKS5/HTTP proxies, manage WAN IP whitelisting and rotation, monitor health/failover, and route LAN/VLAN/Alias traffic via FreeBSD PF + dedicated Xray-core.
+
+## Quick Facts
+- **Repository:** https://github.com/hongkongkiwi/opnsense-os-proxycheap
+- **Package / Plugin:** `os-proxycheap` (`PLUGIN_NAME=proxycheap`)
+- **OPNsense Menu:** `Services → Proxy-Cheap`
+- **Config XML Root:** `/conf/config.xml` → `<OPNsense><ProxyCheap>`
+- **Daemon Binary:** `/usr/local/bin/proxycheap-daemon`
+- **Service / Boot Hook:** `/usr/local/etc/rc.d/proxycheap`, `/usr/local/etc/rc.syshook.d/start/90-proxycheap`
+- **PF Anchor:** `proxycheap`
+- **Dedicated Xray Config / PID:** `/usr/local/etc/proxycheap/xray.json`, `/var/run/proxycheap-xray.pid`
+- **Logs / State:** `/var/log/proxycheap/`, `/var/db/proxycheap*`
+
+## Install & Deploy
+- **1-line installer on OPNsense (as root):**
+  `fetch -o - https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-proxycheap/main/scripts/install.sh | sh`
+- **Deploy from macOS/Linux over SSH:**
+  `./scripts/deploy.sh root@<opnsense-ip>`
+- **Build native `.pkg`:**
+  `./scripts/build-freebsd.sh && ./scripts/build-pkg.sh`
+- **Uninstall:**
+  `sh scripts/uninstall.sh` (add `--purge` to delete `/var/db/proxycheap*`)
+
+## Key Ports & Coexistence
+- **Transparent PF Mode (optional):** `PF rdr` → dedicated `xray-core` `dokodemo-door` on `:12346` (Xray API `:10086`), isolated from `os-stealth-tunnels` (`:12345` / `:10085`).
+- **Explicit Local Proxy Mode (optional):** Local SOCKS5 `:10810` and HTTP `:18080`.
+- **Stealth Tunnels Integration:** Automatically excludes `awg*` interfaces and `stealthtunnels` listen ports/exit IPs from PF redirects. Optional **Sync to Stealth Tunnels Exit Nodes** upserts proxies into `OPNsense\StealthTunnels\ExitNode` using deterministic `pc-<id>` tags.
+
+## Diagnostics CLI (on OPNsense)
+- `proxycheap-daemon status` / `proxycheap-daemon healthcheck`
+- `proxycheap-daemon reconfigure --dry-run`
+- `pfctl -a proxycheap -sr && pfctl -a proxycheap -sn`
+
+## Documentation
+- [README.md](https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-proxycheap/main/README.md): Features, architecture, and setup
+- [docs/PRESET_LISTS.md](https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-proxycheap/main/docs/PRESET_LISTS.md): Preset routing and GeoIP lists
+- [CHANGELOG.md](https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-proxycheap/main/CHANGELOG.md): Release history
+- [SECURITY.md](https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-proxycheap/main/SECURITY.md): Security model

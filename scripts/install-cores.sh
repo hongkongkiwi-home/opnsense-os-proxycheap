@@ -1,7 +1,7 @@
 #!/bin/sh
 # OPNsense-compliant FreeBSD amd64 installer/updater for xray-core used by os-proxycheap.
 # Prefers official OPNsense/FreeBSD `pkg install xray-core` and never overwrites
-# /usr/local/etc/xray/config.json or /usr/local/etc/rc.d/xray (owned by os-selfservicevpn if installed).
+# /usr/local/etc/xray/config.json or /usr/local/etc/rc.d/xray (owned by os-stealth-tunnels if installed).
 set -eu
 
 FORCE=0

@@ -23,8 +23,8 @@
       <button class="btn btn-primary" id="pc-btn-sync"><i class="fa fa-refresh"></i> Sync Proxy-Cheap Account</button>
       <button class="btn btn-default" id="pc-btn-whitelist"><i class="fa fa-shield"></i> Whitelist Router WAN IP</button>
       <button class="btn btn-default" id="pc-btn-health"><i class="fa fa-heartbeat"></i> Check Proxy Health</button>
-      {% if selfServiceVpnInstalled %}
-      <button class="btn btn-info" id="pc-btn-sync-ssvpn"><i class="fa fa-exchange"></i> Sync to Self-Service VPN</button>
+      {% if stealthTunnelsInstalled %}
+      <button class="btn btn-info" id="pc-btn-sync-stealthtunnels"><i class="fa fa-exchange"></i> Sync to Stealth Tunnels</button>
       {% endif %}
       <button class="btn btn-success" id="pc-btn-apply"><i class="fa fa-check"></i> Apply &amp; Reload</button>
       <span id="pc-status-msg" class="text-muted"></span>
@@ -45,12 +45,12 @@
         <div class="pc-card-value" id="pc-card-proxies">-</div>
       </div>
       <div class="pc-card">
-        <div class="pc-card-label">os-selfservicevpn</div>
-        <div class="pc-card-value" id="pc-card-ssvpn">{% if selfServiceVpnInstalled %}<span class="pc-badge pc-badge-ok">Installed</span>{% else %}<span class="pc-badge pc-badge-info">Standalone</span>{% endif %}</div>
+        <div class="pc-card-label">os-stealth-tunnels</div>
+        <div class="pc-card-value" id="pc-card-stealthtunnels">{% if stealthTunnelsInstalled %}<span class="pc-badge pc-badge-ok">Installed</span>{% else %}<span class="pc-badge pc-badge-info">Standalone</span>{% endif %}</div>
       </div>
     </div>
     <div class="alert alert-info">
-      <strong>Mode:</strong> Proxy-Cheap provides SOCKS5 and HTTP CONNECT upstreams. Enable <em>Transparent PF Redirect</em> in Account &amp; Settings to route LAN/VLAN/Alias traffic through dedicated Xray-core, or keep it OFF for local SOCKS5/HTTP proxy ports and/or <code>os-selfservicevpn</code> Exit Node sync.
+      <strong>Mode:</strong> Proxy-Cheap provides SOCKS5 and HTTP CONNECT upstreams. Enable <em>Transparent PF Redirect</em> in Account &amp; Settings to route LAN/VLAN/Alias traffic through dedicated Xray-core, or keep it OFF for local SOCKS5/HTTP proxy ports and/or <code>os-stealth-tunnels</code> Exit Node sync.
     </div>
     {% endif %}
 
@@ -238,10 +238,10 @@ $(document).ready(function () {
     });
   });
 
-  $('#pc-btn-sync-ssvpn').click(function () {
-    setMsg('Syncing to os-selfservicevpn Exit Nodes...');
+  $('#pc-btn-sync-stealthtunnels').click(function () {
+    setMsg('Syncing to os-stealth-tunnels Exit Nodes...');
     ajaxCall('/api/proxycheap/general/sync_self_service_vpn', {}, function (d) {
-      setMsg(d && d.ok ? ('Synced to Self-Service VPN (+' + d.added + '/~' + d.updated + ')') : ('Sync failed: ' + (d && d.message || 'error')));
+      setMsg(d && d.ok ? ('Synced to Stealth Tunnels (+' + d.added + '/~' + d.updated + ')') : ('Sync failed: ' + (d && d.message || 'error')));
     });
   });
 

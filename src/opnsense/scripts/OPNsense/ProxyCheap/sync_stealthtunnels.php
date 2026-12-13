@@ -10,17 +10,17 @@ use OPNsense\Core\Config;
 use OPNsense\ProxyCheap\ProxyResolver;
 use OPNsense\ProxyCheap\UpstreamProxy;
 
-if (!class_exists('\OPNsense\SelfServiceVPN\ExitNode')) {
+if (!class_exists('\OPNsense\StealthTunnels\ExitNode')) {
     echo json_encode([
         'ok' => false,
         'installed' => false,
-        'message' => 'os-selfservicevpn is not installed on this OPNsense router.',
+        'message' => 'os-stealth-tunnels is not installed on this OPNsense router.',
     ]) . "\n";
     exit(0);
 }
 
 $pcModel = new UpstreamProxy();
-$exitModel = new \OPNsense\SelfServiceVPN\ExitNode();
+$exitModel = new \OPNsense\StealthTunnels\ExitNode();
 
 $existingByTag = [];
 foreach ($exitModel->exitnodes->exitnode->iterateItems() as $uuid => $en) {
@@ -64,7 +64,7 @@ foreach ($pcModel->proxies->proxy->iterateItems() as $uuid => $p) {
     $en->name = (string)$p->name;
     $en->country_code = $cc;
     $en->country_name = $cc;
-    $en->provider_type = ProxyResolver::mapSelfServiceProviderType((string)$p->network_type);
+    $en->provider_type = ProxyResolver::mapStealthTunnelsProviderType((string)$p->network_type);
     $en->protocol = strtolower((string)$p->protocol) === 'http' ? 'http' : 'socks5';
     $en->host = (string)$p->host;
     $en->port = (string)$p->port;
@@ -89,7 +89,7 @@ $exitModel->serializeToConfig();
 Config::getInstance()->save();
 
 $backend = new Backend();
-$reconf = trim((string)$backend->configdRun('selfservicevpn reconfigure'));
+$reconf = trim((string)$backend->configdRun('stealthtunnels reconfigure'));
 
 echo json_encode([
     'ok' => true,
@@ -97,5 +97,5 @@ echo json_encode([
     'added' => $added,
     'updated' => $updated,
     'disabled' => $disabled,
-    'selfservicevpn_reconfigure' => $reconf,
+    'stealthtunnels_reconfigure' => $reconf,
 ]) . "\n";

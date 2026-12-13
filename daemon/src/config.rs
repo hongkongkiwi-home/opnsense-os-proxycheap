@@ -18,9 +18,9 @@ pub struct PluginConfig {
     /// OPNsense firewall alias name -> static entries (IPs/CIDRs/hosts)
     #[serde(default)]
     pub aliases: BTreeMap<String, Vec<String>>,
-    /// Coexistence info when os-selfservicevpn is installed in config.xml
+    /// Coexistence info when os-stealth-tunnels is installed in config.xml
     #[serde(default)]
-    pub selfservicevpn: SelfServiceVpnInfo,
+    pub stealthtunnels: StealthTunnelsInfo,
     /// Local OPNsense domain and WebGUI alternate hostnames for automatic direct bypass
     #[serde(default)]
     pub local_domains: Vec<String>,
@@ -36,7 +36,7 @@ pub struct OpnInterface {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
-pub struct SelfServiceVpnInfo {
+pub struct StealthTunnelsInfo {
     pub installed: bool,
     pub awg_interface: String,
     pub listen_ports: Vec<u16>,
@@ -53,7 +53,7 @@ pub struct GeneralConfig {
     pub api_base_url: String,
     pub auto_sync_interval_mins: u64,
     pub auto_whitelist_wan: bool,
-    pub sync_to_selfservicevpn: bool,
+    pub sync_to_stealthtunnels: bool,
     pub default_proxy_uuid: String,
     pub default_fallback_proxy_uuid: String,
     pub default_routing_profile_uuid: String,
@@ -91,7 +91,7 @@ impl Default for GeneralConfig {
             api_base_url: "https://api.proxy-cheap.com".into(),
             auto_sync_interval_mins: 60,
             auto_whitelist_wan: false,
-            sync_to_selfservicevpn: false,
+            sync_to_stealthtunnels: false,
             default_proxy_uuid: String::new(),
             default_fallback_proxy_uuid: String::new(),
             default_routing_profile_uuid: String::new(),
@@ -265,7 +265,7 @@ pub fn parse_opnsense_xml(xml: &str) -> Result<PluginConfig, String> {
     let mut cur_alias_name = String::new();
     let mut cur_alias_addr = String::new();
     let mut in_alias = false;
-    let mut cur_ssvpn_host = String::new();
+    let mut cur_st_host = String::new();
 
     let mut text_buf = String::new();
 
@@ -366,19 +366,19 @@ pub fn parse_opnsense_xml(xml: &str) -> Result<PluginConfig, String> {
                     cur_alias_addr.clear();
                 }
 
-                // Detect os-selfservicevpn installation
+                // Detect os-stealth-tunnels installation
                 if stack.len() == 2
                     && stack[0] == "opnsense"
                     && stack[1] == "OPNsense"
-                    && name == "SelfServiceVPN"
+                    && name == "StealthTunnels"
                 {
-                    cfg.selfservicevpn.installed = true;
+                    cfg.stealthtunnels.installed = true;
                 }
                 if name == "exitnode"
                     && stack.len() >= 4
-                    && stack[2] == "SelfServiceVPN"
+                    && stack[2] == "StealthTunnels"
                 {
-                    cur_ssvpn_host.clear();
+                    cur_st_host.clear();
                 }
 
                 stack.push(name);
@@ -502,39 +502,39 @@ pub fn parse_opnsense_xml(xml: &str) -> Result<PluginConfig, String> {
                     }
                 }
 
-                // SelfServiceVPN coexistence metadata
+                // StealthTunnels coexistence metadata
                 if stack.len() == 4
                     && stack[0] == "opnsense"
                     && stack[1] == "OPNsense"
-                    && stack[2] == "SelfServiceVPN"
+                    && stack[2] == "StealthTunnels"
                     && stack[3] == "general"
                 {
                     match tag.as_str() {
                         "awg_interface" if !val.is_empty() => {
-                            cfg.selfservicevpn.awg_interface = val.clone();
+                            cfg.stealthtunnels.awg_interface = val.clone();
                         }
                         "xray_port" | "xray_fallback_port" | "hysteria_port" | "awg_port" => {
                             if let Ok(p) = val.parse::<u16>() {
-                                if p > 0 && !cfg.selfservicevpn.listen_ports.contains(&p) {
-                                    cfg.selfservicevpn.listen_ports.push(p);
+                                if p > 0 && !cfg.stealthtunnels.listen_ports.contains(&p) {
+                                    cfg.stealthtunnels.listen_ports.push(p);
                                 }
                             }
                         }
                         _ => {}
                     }
                 }
-                if stack.len() >= 5 && stack[2] == "SelfServiceVPN" && tag == "host" && !val.is_empty()
+                if stack.len() >= 5 && stack[2] == "StealthTunnels" && tag == "host" && !val.is_empty()
                 {
-                    cur_ssvpn_host = val.clone();
+                    cur_st_host = val.clone();
                 } else if tag == "exitnode"
                     && stack.len() >= 4
-                    && stack[2] == "SelfServiceVPN"
-                    && !cur_ssvpn_host.is_empty()
+                    && stack[2] == "StealthTunnels"
+                    && !cur_st_host.is_empty()
                 {
-                    if !cfg.selfservicevpn.exit_hosts.contains(&cur_ssvpn_host) {
-                        cfg.selfservicevpn.exit_hosts.push(cur_ssvpn_host.clone());
+                    if !cfg.stealthtunnels.exit_hosts.contains(&cur_st_host) {
+                        cfg.stealthtunnels.exit_hosts.push(cur_st_host.clone());
                     }
-                    cur_ssvpn_host.clear();
+                    cur_st_host.clear();
                 }
             }
             Ok(Event::Eof) => break,
@@ -575,7 +575,7 @@ fn apply_general_field(g: &mut GeneralConfig, tag: &str, val: &str) {
         "api_base_url" if !val.is_empty() => g.api_base_url = val.into(),
         "auto_sync_interval_mins" => g.auto_sync_interval_mins = parse_u64_or(val, 60),
         "auto_whitelist_wan" => g.auto_whitelist_wan = parse_bool(val),
-        "sync_to_selfservicevpn" => g.sync_to_selfservicevpn = parse_bool(val),
+        "sync_to_stealthtunnels" => g.sync_to_stealthtunnels = parse_bool(val),
         "default_proxy_uuid" => g.default_proxy_uuid = val.into(),
         "default_fallback_proxy_uuid" => g.default_fallback_proxy_uuid = val.into(),
         "default_routing_profile_uuid" => g.default_routing_profile_uuid = val.into(),
@@ -690,7 +690,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parses_proxycheap_interfaces_aliases_and_selfservicevpn() {
+    fn parses_proxycheap_interfaces_aliases_and_stealthtunnels() {
         let xml = r#"
         <opnsense>
           <system>
@@ -712,14 +712,14 @@ mod tests {
                 </aliases>
               </Alias>
             </Firewall>
-            <SelfServiceVPN>
+            <StealthTunnels>
               <general>
                 <awg_interface>awg0</awg_interface>
                 <xray_port>443</xray_port>
                 <hysteria_port>8443</hysteria_port>
               </general>
               <exitnodes><exitnodes><exitnode uuid="e1"><host>5.6.7.8</host></exitnode></exitnodes></exitnodes>
-            </SelfServiceVPN>
+            </StealthTunnels>
             <ProxyCheap>
               <general>
                 <enabled>1</enabled>
@@ -727,7 +727,7 @@ mod tests {
                 <api_secret>as</api_secret>
                 <transparent_enabled>1</transparent_enabled>
                 <capture_interfaces>lan,opt1</capture_interfaces>
-                <sync_to_selfservicevpn>1</sync_to_selfservicevpn>
+                <sync_to_stealthtunnels>1</sync_to_stealthtunnels>
                 <default_proxy_uuid>p1</default_proxy_uuid>
               </general>
               <proxies><proxies>
@@ -758,12 +758,12 @@ mod tests {
         "#;
         let cfg = parse_opnsense_xml(xml).unwrap();
         assert!(cfg.general.enabled);
-        assert!(cfg.general.sync_to_selfservicevpn);
+        assert!(cfg.general.sync_to_stealthtunnels);
         assert_eq!(cfg.interfaces["lan"].device, "igb1");
         assert_eq!(cfg.aliases["ProxyHosts"], vec!["192.168.1.10", "192.168.1.20"]);
-        assert!(cfg.selfservicevpn.installed);
-        assert_eq!(cfg.selfservicevpn.awg_interface, "awg0");
-        assert!(cfg.selfservicevpn.listen_ports.contains(&8443));
+        assert!(cfg.stealthtunnels.installed);
+        assert_eq!(cfg.stealthtunnels.awg_interface, "awg0");
+        assert!(cfg.stealthtunnels.listen_ports.contains(&8443));
         assert_eq!(cfg.proxies["p1"].host, "1.2.3.4");
         assert_eq!(cfg.source_rules["sr1"].source_value, "ProxyHosts");
         assert_eq!(

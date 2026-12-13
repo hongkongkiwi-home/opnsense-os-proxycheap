@@ -72,10 +72,10 @@ assertTrue($mapped['auth_type'] === 'USERNAME_PASSWORD', 'mapped auth type');
 assertTrue($mapped['host'] === '45.10.20.30' && $mapped['public_ip'] === '45.10.20.31', 'mapped connect/public ip');
 assertTrue($mapped['auto_extend_enabled'] === '1', 'mapped auto_extend');
 
-// 4. os-selfservicevpn provider_type mapping
-assertTrue(ProxyResolver::mapSelfServiceProviderType('MOBILE_STATIC') === 'mobile', 'mobile type');
-assertTrue(ProxyResolver::mapSelfServiceProviderType('DATACENTER_STATIC') === 'datacenter', 'datacenter type');
-assertTrue(ProxyResolver::mapSelfServiceProviderType('RESIDENTIAL_STATIC') === 'residential', 'residential type');
+// 4. os-stealth-tunnels provider_type mapping
+assertTrue(ProxyResolver::mapStealthTunnelsProviderType('MOBILE_STATIC') === 'mobile', 'mobile type');
+assertTrue(ProxyResolver::mapStealthTunnelsProviderType('DATACENTER_STATIC') === 'datacenter', 'datacenter type');
+assertTrue(ProxyResolver::mapStealthTunnelsProviderType('RESIDENTIAL_STATIC') === 'residential', 'residential type');
 
 // 5. XML model sanity check
 $xmlFiles = glob(__DIR__ . '/../src/opnsense/mvc/app/models/OPNsense/ProxyCheap/*.xml');

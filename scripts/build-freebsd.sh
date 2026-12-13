@@ -24,9 +24,9 @@ if [ "$(uname -s)" = "FreeBSD" ]; then
   exit 0
 fi
 
-# Reuse sibling opnsense-selfservice-vpn sysroot when present to avoid re-downloading.
+# Reuse sibling opnsense-os-stealth-tunnels sysroot when present to avoid re-downloading.
 if [ -z "${FREEBSD_SYSROOT:-}" ] && [ ! -f "$SYSROOT_DIR/usr/lib/crt1.o" ]; then
-  SIBLING_SYSROOT="$REPO_ROOT/../opnsense-selfservice-vpn/.freebsd-sysroot"
+  SIBLING_SYSROOT="$REPO_ROOT/../opnsense-os-stealth-tunnels/.freebsd-sysroot"
   if [ -f "$SIBLING_SYSROOT/usr/lib/crt1.o" ] && [ -f "$SIBLING_SYSROOT/lib/librt.so.1" ]; then
     SYSROOT_DIR="$SIBLING_SYSROOT"
     echo "==> Reusing cached FreeBSD sysroot at $SYSROOT_DIR"

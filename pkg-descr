@@ -2,4 +2,4 @@ OPNsense plugin and lightweight Rust daemon for authenticating with Proxy-Cheap,
 syncing upstream proxies (SOCKS5/HTTP), managing WAN IP whitelisting and mobile
 IP rotation, health/failover probing, and routing LAN/VLAN/alias traffic or local
 proxy listeners via FreeBSD PF and Xray-core. Coexists cleanly with
-os-selfservicevpn and can sync proxies into Self-Service VPN Exit Nodes.
+os-stealth-tunnels and can sync proxies into Stealth Tunnels Exit Nodes.

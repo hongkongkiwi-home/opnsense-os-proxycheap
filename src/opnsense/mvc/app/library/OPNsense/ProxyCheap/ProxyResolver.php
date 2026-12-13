@@ -200,7 +200,7 @@ class ProxyResolver
         ];
     }
 
-    public static function mapSelfServiceProviderType(string $networkType): string
+    public static function mapStealthTunnelsProviderType(string $networkType): string
     {
         $nt = strtoupper($networkType);
         if (str_contains($nt, 'MOBILE')) {
