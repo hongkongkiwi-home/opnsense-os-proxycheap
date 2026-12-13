@@ -31,6 +31,7 @@ foreach ($model->proxies->proxy->iterateItems() as $uuid => $node) {
 }
 
 $seenIds = [];
+$skipped = [];
 $added = 0;
 $updated = 0;
 $disabled = 0;
@@ -42,6 +43,10 @@ foreach ($decoded['proxies'] as $raw) {
     $mapped = ProxyResolver::mapApiProxy($raw);
     $pcId = $mapped['proxycheap_id'];
     if ($pcId === '') {
+        continue;
+    }
+    if (trim((string)($mapped['host'] ?? '')) === '' || (int)($mapped['port'] ?? 0) <= 0) {
+        $skipped[] = ['id' => $pcId, 'reason' => 'missing host or port'];
         continue;
     }
     $seenIds[$pcId] = true;
@@ -101,5 +106,7 @@ echo json_encode([
     'added' => $added,
     'updated' => $updated,
     'disabled' => $disabled,
+    'skipped' => count($skipped),
+    'skipped_items' => $skipped,
     'total_seen' => count($seenIds),
 ]) . "\n";
