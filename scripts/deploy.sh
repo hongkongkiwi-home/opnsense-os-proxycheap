@@ -21,6 +21,7 @@ trap 'ssh -o ControlPath="$CTL_SOCK" -O exit "$HOST" >/dev/null 2>&1 || true; rm
 echo "==> Syncing OPNsense PHP/XML/Volt/rc.d/template plugin files to $HOST:/usr/local/ ..."
 COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata --uid 0 --gid 0 --uname root --gname wheel -C "$REPO_ROOT/src" -cf - etc opnsense | \
     ssh $SSH_OPTS "$HOST" "tar --no-same-owner --no-same-permissions -C /usr/local -xf -"
+scp -o ControlPath="$CTL_SOCK" "$SCRIPT_DIR/install-cores.sh" "$HOST:/usr/local/opnsense/scripts/OPNsense/ProxyCheap/install_cores_impl.sh"
 
 echo "==> Installing executable scripts & Rust daemon binary..."
 scp -o ControlPath="$CTL_SOCK" "$BIN" "$HOST:/usr/local/bin/proxycheap-daemon.new"

@@ -165,6 +165,7 @@
     <div class="col-md-12" style="margin-top: 12px;">
       <button class="btn btn-primary" id="pc-btn-save-general"><i class="fa fa-save"></i> Save Settings</button>
       <button class="btn btn-default" id="pc-btn-test-auth"><i class="fa fa-key"></i> Test Login &amp; Balance</button>
+      <button class="btn btn-default" id="pc-btn-bootstrap"><i class="fa fa-download"></i> Install / Update Xray-core</button>
     </div>
     {% endif %}
 
@@ -286,6 +287,12 @@ $(document).ready(function () {
         } else {
           setMsg('Auth failed: ' + (d && d.error || 'invalid credentials'));
         }
+      });
+    });
+    $('#pc-btn-bootstrap').click(function () {
+      setMsg('Installing / updating xray-core...');
+      ajaxCall('/api/proxycheap/service/bootstrap', {}, function (d) {
+        setMsg(d && d.ok ? ('xray-core: ' + (d.xray || 'ok')) : ('Bootstrap failed: ' + (d && d.error || 'check logs')));
       });
     });
   }

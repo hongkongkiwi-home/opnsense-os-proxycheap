@@ -19,6 +19,8 @@ if [ ! -f "$REPO_ROOT/dist/proxycheap-daemon-freebsd-amd64" ]; then
 fi
 
 cp -R "$REPO_ROOT/src/etc" "$REPO_ROOT/src/opnsense" "$STAGE/usr/local/"
+mkdir -p "$STAGE/usr/local/opnsense/scripts/OPNsense/ProxyCheap"
+install -m 0755 "$REPO_ROOT/scripts/install-cores.sh" "$STAGE/usr/local/opnsense/scripts/OPNsense/ProxyCheap/install_cores_impl.sh"
 install -m 0755 "$REPO_ROOT/dist/proxycheap-daemon-freebsd-amd64" "$STAGE/usr/local/bin/proxycheap-daemon"
 chmod 0755 "$STAGE/usr/local/etc/rc.d/proxycheap" \
            "$STAGE/usr/local/etc/rc.syshook.d/start/90-proxycheap" \

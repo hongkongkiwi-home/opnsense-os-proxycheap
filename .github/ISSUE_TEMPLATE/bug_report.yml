@@ -1,0 +1,60 @@
+name: Bug Report
+description: Report a bug, regression, or unexpected behavior in os-proxycheap.
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please redact any real API keys, secrets, session JWTs, proxy passwords, or public IPs before submitting.
+  - type: input
+    id: opnsense-version
+    attributes:
+      label: OPNsense / FreeBSD Version
+      placeholder: "e.g., OPNsense 25.1 / FreeBSD 14.4 amd64"
+    validations:
+      required: true
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin / Commit Version
+      placeholder: "e.g., v1.0.0 or main@22009d7"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Component
+      options:
+        - OPNsense Admin UI / MVC
+        - Rust daemon (proxycheap-daemon)
+        - Proxy-Cheap API Auth / Account Sync
+        - WAN IP Whitelisting / Protocol Switch / IP Rotation
+        - Transparent PF Redirect & Dedicated Xray-core
+        - Local SOCKS5 / HTTP Proxy Listeners
+        - Source Rules / Routing Profiles / Lists
+        - os-selfservicevpn Integration / Coexistence
+        - Installer / Packaging
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Go to Services → Proxy-Cheap → ...
+        2. Enable ...
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs / PF Rules Output (redacted)
+      render: text

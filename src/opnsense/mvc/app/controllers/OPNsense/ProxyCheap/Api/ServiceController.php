@@ -85,4 +85,15 @@ class ServiceController extends ApiControllerBase
         $backend = new Backend();
         return ['ok' => true, 'rules' => (string)$backend->configdRun('proxycheap pfrules')];
     }
+
+    public function bootstrapAction()
+    {
+        if (!$this->request->isPost()) {
+            return ['ok' => false, 'error' => 'POST required'];
+        }
+        $backend = new Backend();
+        $raw = trim((string)$backend->configdRun('proxycheap bootstrap'));
+        $decoded = json_decode($raw, true);
+        return is_array($decoded) ? $decoded : ['ok' => false, 'raw' => $raw];
+    }
 }
