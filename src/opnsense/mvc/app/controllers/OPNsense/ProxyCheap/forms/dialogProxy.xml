@@ -14,7 +14,7 @@
     <field><id>proxy.udp_enabled</id><label>UDP Enabled</label><type>checkbox</type></field>
     <field><id>proxy.max_connections</id><label>Max PF Connections (0=unlimited)</label><type>text</type></field>
     <field><id>proxy.overload_action</id><label>Overload Action</label><type>dropdown</type></field>
-    <field><id>proxy.fallback_proxy_uuid</id><label>Fallback Proxy UUID</label><type>text</type></field>
+    <field><id>proxy.fallback_proxy_uuid</id><label>Fallback Proxy</label><type>dropdown</type></field>
     <field><id>proxy.local_dedicated_port</id><label>Dedicated Local SOCKS5 Port (0=off)</label><type>text</type></field>
     <field><id>proxy.priority</id><label>Priority</label><type>text</type></field>
     <field><id>proxy.health_check_url</id><label>Health Check URL</label><type>text</type></field>

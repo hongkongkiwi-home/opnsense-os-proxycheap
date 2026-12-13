@@ -674,6 +674,12 @@ impl ProxyCheapClient {
         parse_json(status, &body)
     }
 
+    pub fn protocol_options(&self, proxy_id: &str) -> Result<ProtocolOptions, String> {
+        let path = format!("/proxies/{}/change-protocol", encode_segment(proxy_id));
+        let (status, body) = self.send("GET", &path, None)?;
+        parse_json(status, &body)
+    }
+
     pub fn change_protocol(&self, proxy_id: &str, protocol: Protocol) -> Result<(), String> {
         let path = format!("/proxies/{}/change-protocol", encode_segment(proxy_id));
         let payload = serde_json::to_vec(&serde_json::json!({ "newType": protocol }))
@@ -681,6 +687,15 @@ impl ProxyCheapClient {
         let (status, body) = self.send("POST", &path, Some(&payload))?;
         let _ = check_api_response(status, &body)?;
         Ok(())
+    }
+
+    pub fn auth_type_options(&self, proxy_id: &str) -> Result<AuthTypeOptions, String> {
+        let path = format!(
+            "/proxies/{}/change-authentication-type",
+            encode_segment(proxy_id)
+        );
+        let (status, body) = self.send("GET", &path, None)?;
+        parse_json(status, &body)
     }
 
     pub fn change_auth_type(

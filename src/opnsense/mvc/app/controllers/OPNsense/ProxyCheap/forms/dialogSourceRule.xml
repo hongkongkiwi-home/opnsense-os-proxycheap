@@ -5,6 +5,6 @@
     <field><id>sourcerule.match_type</id><label>Match Type</label><type>dropdown</type></field>
     <field><id>sourcerule.source_value</id><label>Source Value (interface / CIDR / alias)</label><type>text</type></field>
     <field><id>sourcerule.action</id><label>Action</label><type>dropdown</type></field>
-    <field><id>sourcerule.target_proxy_uuid</id><label>Target Proxy UUID</label><type>text</type></field>
-    <field><id>sourcerule.routing_profile_uuid</id><label>Routing Profile UUID</label><type>text</type></field>
+    <field><id>sourcerule.target_proxy_uuid</id><label>Target Proxy</label><type>dropdown</type></field>
+    <field><id>sourcerule.routing_profile_uuid</id><label>Routing Profile</label><type>dropdown</type></field>
 </form>

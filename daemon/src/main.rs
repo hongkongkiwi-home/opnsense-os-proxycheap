@@ -1,6 +1,7 @@
 mod config;
 mod health;
 mod lists;
+mod lists_sync;
 mod proxycheap_api;
 mod render;
 mod sync;
@@ -354,11 +355,55 @@ fn main() {
                 "account": account,
             }))
         }
+        "get-proxy" => {
+            let uuid = get_arg_val(&args, "--uuid").unwrap_or_default();
+            load_from_opnsense_xml(&config_xml).and_then(|cfg| {
+                let node = cfg.proxies.get(&uuid).ok_or("unknown proxy uuid")?;
+                let client = sync::build_client(&cfg)?;
+                let proxy = client.get_proxy(&node.proxycheap_id)?;
+                Ok(json!({ "ok": true, "proxy": proxy }))
+            })
+        }
+        "protocol-options" => {
+            let uuid = get_arg_val(&args, "--uuid").unwrap_or_default();
+            load_from_opnsense_xml(&config_xml).and_then(|cfg| {
+                let node = cfg.proxies.get(&uuid).ok_or("unknown proxy uuid")?;
+                let client = sync::build_client(&cfg)?;
+                let opts = client.protocol_options(&node.proxycheap_id)?;
+                Ok(json!({ "ok": true, "options": opts }))
+            })
+        }
+        "auth-type-options" => {
+            let uuid = get_arg_val(&args, "--uuid").unwrap_or_default();
+            load_from_opnsense_xml(&config_xml).and_then(|cfg| {
+                let node = cfg.proxies.get(&uuid).ok_or("unknown proxy uuid")?;
+                let client = sync::build_client(&cfg)?;
+                let opts = client.auth_type_options(&node.proxycheap_id)?;
+                Ok(json!({ "ok": true, "options": opts }))
+            })
+        }
+        "set-auto-extend" => {
+            let uuid = get_arg_val(&args, "--uuid").unwrap_or_default();
+            let enabled_s = get_arg_val(&args, "--enabled").unwrap_or_else(|| "0".into());
+            let enabled = matches!(enabled_s.trim(), "1" | "true" | "yes" | "on");
+            load_from_opnsense_xml(&config_xml).and_then(|cfg| {
+                let node = cfg.proxies.get(&uuid).ok_or("unknown proxy uuid")?;
+                let client = sync::build_client(&cfg)?;
+                client.set_auto_extend(&node.proxycheap_id, enabled)?;
+                Ok(json!({ "ok": true, "proxy_id": node.proxycheap_id, "auto_extend": enabled }))
+            })
+        }
+        "sync-lists" => load_from_opnsense_xml(&config_xml).map(|cfg| {
+            let only = get_arg_val(&args, "--list");
+            let force = args.iter().any(|a| a == "--force");
+            lists_sync::sync_lists(&cfg, only.as_deref(), force)
+        }),
         "list-presets" => Ok(lists::catalog_json_summary()),
         "serve" => {
             let _ = cmd_reconfigure(&config_xml);
             let mut last_health = Instant::now();
             let mut last_sync = Instant::now();
+            let mut last_lists = Instant::now();
             loop {
                 thread::sleep(Duration::from_secs(10));
                 let cfg = match load_from_opnsense_xml(&config_xml) {
@@ -378,10 +423,14 @@ fn main() {
                     let _ = sync::sync_account(&cfg, true);
                     last_sync = Instant::now();
                 }
+                if cfg.general.lists_auto_sync_enabled && last_lists.elapsed() >= Duration::from_secs(3600) {
+                    let _ = lists_sync::sync_lists(&cfg, None, false);
+                    last_lists = Instant::now();
+                }
             }
         }
         "help" | "-h" | "--help" => {
-            println!("proxycheap-daemon <serve|reconfigure|healthcheck|test-proxy|test-auth|sync-account|whitelist-wan|change-protocol|change-auth-type|rotate-ip|stats|list-presets> [--config /conf/config.xml]");
+            println!("proxycheap-daemon <serve|reconfigure|healthcheck|test-proxy|test-auth|sync-account|whitelist-wan|get-proxy|protocol-options|change-protocol|auth-type-options|change-auth-type|set-auto-extend|rotate-ip|sync-lists|stats|list-presets> [--config /conf/config.xml]");
             exit(0);
         }
         other => Err(format!("unknown subcommand '{other}'")),

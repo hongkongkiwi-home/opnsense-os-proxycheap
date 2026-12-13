@@ -54,19 +54,19 @@
     </field>
     <field>
         <id>general.default_proxy_uuid</id>
-        <label>Connection Default Proxy UUID</label>
-        <type>text</type>
-        <help>Leave empty to use Direct WAN as default. Use "Set as Default" in Upstream Proxies to populate.</help>
+        <label>Connection Default Proxy</label>
+        <type>dropdown</type>
+        <help>Leave on Direct WAN unless you want a Proxy-Cheap upstream as default.</help>
     </field>
     <field>
         <id>general.default_fallback_proxy_uuid</id>
-        <label>Default Fallback Proxy UUID</label>
-        <type>text</type>
+        <label>Default Fallback Proxy</label>
+        <type>dropdown</type>
     </field>
     <field>
         <id>general.default_routing_profile_uuid</id>
-        <label>Global Routing Profile UUID</label>
-        <type>text</type>
+        <label>Global Routing Profile</label>
+        <type>dropdown</type>
     </field>
     <field>
         <id>general.failover_policy</id>

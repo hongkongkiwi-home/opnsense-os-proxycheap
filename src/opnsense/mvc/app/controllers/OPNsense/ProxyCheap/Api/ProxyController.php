@@ -47,7 +47,26 @@ class ProxyController extends ApiMutableModelControllerBase
 
     public function getAction($uuid = null)
     {
-        return $this->getBase('proxy', 'proxies.proxy', $uuid);
+        $res = $this->getBase('proxy', 'proxies.proxy', $uuid);
+        if (isset($res['proxy']) && is_array($res['proxy'])) {
+            $selected = is_string($res['proxy']['fallback_proxy_uuid'] ?? '')
+                ? trim($res['proxy']['fallback_proxy_uuid'])
+                : '';
+            $opts = [
+                '' => ['value' => gettext('None (Use Policy)'), 'selected' => $selected === '' ? 1 : 0],
+            ];
+            foreach ($this->getModel()->proxies->proxy->iterateItems() as $pUuid => $p) {
+                if ($uuid !== null && $pUuid === $uuid) {
+                    continue;
+                }
+                $opts[$pUuid] = [
+                    'value' => (string)$p->name,
+                    'selected' => ($selected === $pUuid) ? 1 : 0,
+                ];
+            }
+            $res['proxy']['fallback_proxy_uuid'] = $opts;
+        }
+        return $res;
     }
 
     public function addAction()
@@ -137,6 +156,19 @@ class ProxyController extends ApiMutableModelControllerBase
         }
         $backend = new Backend();
         $raw = trim((string)$backend->configdpRun('proxycheap whitelistwan', [$uuid]));
+        $decoded = json_decode($raw, true);
+        return is_array($decoded) ? $decoded : ['ok' => false, 'raw' => $raw];
+    }
+
+    public function setAutoExtendAction($uuid = null)
+    {
+        if (!$this->request->isPost() || $uuid === null) {
+            return ['ok' => false, 'error' => 'POST with uuid required'];
+        }
+        $enabled = $this->request->getPost('enabled', 'string', '0');
+        $flag = in_array((string)$enabled, ['1', 'true', 'yes', 'on'], true) ? '1' : '0';
+        $backend = new Backend();
+        $raw = trim((string)$backend->configdpRun('proxycheap setautoextend', [$uuid, $flag]));
         $decoded = json_decode($raw, true);
         return is_array($decoded) ? $decoded : ['ok' => false, 'raw' => $raw];
     }

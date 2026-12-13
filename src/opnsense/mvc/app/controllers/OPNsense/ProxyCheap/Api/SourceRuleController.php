@@ -3,6 +3,8 @@
 namespace OPNsense\ProxyCheap\Api;
 
 use OPNsense\Base\ApiMutableModelControllerBase;
+use OPNsense\ProxyCheap\RoutingProfile;
+use OPNsense\ProxyCheap\UpstreamProxy;
 
 class SourceRuleController extends ApiMutableModelControllerBase
 {
@@ -19,7 +21,29 @@ class SourceRuleController extends ApiMutableModelControllerBase
 
     public function getAction($uuid = null)
     {
-        return $this->getBase('sourcerule', 'rules.rule', $uuid);
+        $res = $this->getBase('sourcerule', 'rules.rule', $uuid);
+        if (isset($res['sourcerule']) && is_array($res['sourcerule'])) {
+            $selProxy = is_string($res['sourcerule']['target_proxy_uuid'] ?? '')
+                ? trim($res['sourcerule']['target_proxy_uuid'])
+                : '';
+            $pOpts = ['' => ['value' => gettext('None'), 'selected' => $selProxy === '' ? 1 : 0]];
+            $pm = new UpstreamProxy();
+            foreach ($pm->proxies->proxy->iterateItems() as $pUuid => $p) {
+                $pOpts[$pUuid] = ['value' => (string)$p->name, 'selected' => ($selProxy === $pUuid) ? 1 : 0];
+            }
+            $res['sourcerule']['target_proxy_uuid'] = $pOpts;
+
+            $selProf = is_string($res['sourcerule']['routing_profile_uuid'] ?? '')
+                ? trim($res['sourcerule']['routing_profile_uuid'])
+                : '';
+            $rOpts = ['' => ['value' => gettext('None'), 'selected' => $selProf === '' ? 1 : 0]];
+            $rm = new RoutingProfile();
+            foreach ($rm->profiles->profile->iterateItems() as $rUuid => $rp) {
+                $rOpts[$rUuid] = ['value' => (string)$rp->name, 'selected' => ($selProf === $rUuid) ? 1 : 0];
+            }
+            $res['sourcerule']['routing_profile_uuid'] = $rOpts;
+        }
+        return $res;
     }
 
     public function addAction()

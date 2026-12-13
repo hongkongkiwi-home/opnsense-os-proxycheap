@@ -6,11 +6,59 @@ use OPNsense\Base\ApiMutableModelControllerBase;
 use OPNsense\Core\Backend;
 use OPNsense\Core\Config;
 use OPNsense\ProxyCheap\ProxyResolver;
+use OPNsense\ProxyCheap\RoutingProfile;
+use OPNsense\ProxyCheap\UpstreamProxy;
 
 class GeneralController extends ApiMutableModelControllerBase
 {
     protected static $internalModelName = 'general';
     protected static $internalModelClass = 'OPNsense\ProxyCheap\General';
+
+    private function buildProxyOptions(string $selected, string $noneLabel): array
+    {
+        $opts = [
+            '' => ['value' => gettext($noneLabel), 'selected' => $selected === '' ? 1 : 0],
+        ];
+        $pm = new UpstreamProxy();
+        foreach ($pm->proxies->proxy->iterateItems() as $uuid => $p) {
+            $opts[$uuid] = [
+                'value' => (string)$p->name,
+                'selected' => ($selected === $uuid) ? 1 : 0,
+            ];
+        }
+        return $opts;
+    }
+
+    private function buildProfileOptions(string $selected, string $noneLabel): array
+    {
+        $opts = [
+            '' => ['value' => gettext($noneLabel), 'selected' => $selected === '' ? 1 : 0],
+        ];
+        $rm = new RoutingProfile();
+        foreach ($rm->profiles->profile->iterateItems() as $uuid => $rp) {
+            $opts[$uuid] = [
+                'value' => (string)$rp->name,
+                'selected' => ($selected === $uuid) ? 1 : 0,
+            ];
+        }
+        return $opts;
+    }
+
+    public function getAction()
+    {
+        $res = parent::getAction();
+        if (isset($res['general']) && is_array($res['general'])) {
+            $g = &$res['general'];
+            $dp = is_string($g['default_proxy_uuid'] ?? '') ? trim($g['default_proxy_uuid']) : '';
+            $fb = is_string($g['default_fallback_proxy_uuid'] ?? '') ? trim($g['default_fallback_proxy_uuid']) : '';
+            $rp = is_string($g['default_routing_profile_uuid'] ?? '') ? trim($g['default_routing_profile_uuid']) : '';
+            $g['default_proxy_uuid'] = $this->buildProxyOptions($dp, 'Direct WAN (No Default Proxy)');
+            $g['default_fallback_proxy_uuid'] = $this->buildProxyOptions($fb, 'None (Use Failover Policy)');
+            $g['default_routing_profile_uuid'] = $this->buildProfileOptions($rp, 'None (Use Connection Default Only)');
+            unset($g);
+        }
+        return $res;
+    }
 
     public function testAuthAction()
     {
