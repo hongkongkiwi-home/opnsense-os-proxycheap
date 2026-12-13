@@ -58,6 +58,11 @@ sh scripts/uninstall.sh          # keep /var/db/proxycheap*
 sh scripts/uninstall.sh --purge  # remove state and generated configs
 ```
 
+## Related OPNsense Plugins
+
+- **[`os-selfservicevpn`](https://github.com/hongkongkiwi/opnsense-os-selfservice-vpn)** — Unified OPNsense plugin & Rust daemon for VLESS+Reality, Hysteria2, AmneziaWG, residential exit-node failover, and self-service client management.
+- **[`os-rustdesk-server`](https://github.com/hongkongkiwi/opnsense-os-rustdesk-server)** — Native OPNsense plugin for managing a self-hosted RustDesk ID/rendezvous (`hbbs`) and relay (`hbbr`) server.
+
 ## License
 
 BSD-2-Clause. See [LICENSE](LICENSE).
