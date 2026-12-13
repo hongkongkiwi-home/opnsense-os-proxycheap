@@ -14,6 +14,15 @@ function proxycheap_firewall($fw)
     }
 }
 
+function proxycheap_syslog()
+{
+    return [
+        'proxycheap' => [
+            'facility' => ['proxycheap', 'proxycheap-daemon'],
+        ],
+    ];
+}
+
 function proxycheap_services()
 {
     $services = [];

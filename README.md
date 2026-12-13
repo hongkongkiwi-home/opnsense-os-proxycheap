@@ -1,26 +1,75 @@
+<div align="center">
+
+<img src="docs/images/banner.png" alt="OPNsense Proxy-Cheap" width="100%" />
+
 # OPNsense Proxy-Cheap (`os-proxycheap`)
 
-Native OPNsense plugin and lightweight pure-Rust daemon (`proxycheap-daemon`) to authenticate with [Proxy-Cheap](https://proxy-cheap.com/), sync upstream SOCKS5/HTTP proxies, manage WAN IP whitelisting and rotation, monitor proxy health/failover, and route LAN/VLAN/Alias traffic or local SOCKS5/HTTP proxy listeners via **FreeBSD PF + Xray-core**.
+**Native OPNsense plugin & lightweight Rust daemon (`proxycheap-daemon`) to authenticate with Proxy-Cheap, sync upstream SOCKS5/HTTP proxies, manage WAN IP whitelisting and rotation, monitor health/failover, and route LAN/VLAN/Alias traffic via FreeBSD PF + Xray-core.**
+
+<p>
+  <a href="https://github.com/hongkongkiwi/opnsense-os-proxycheap/actions/workflows/release.yml"><img src="https://github.com/hongkongkiwi/opnsense-os-proxycheap/actions/workflows/release.yml/badge.svg" alt="CI Status" /></a>
+  <a href="https://github.com/hongkongkiwi/opnsense-os-proxycheap/releases/latest"><img src="https://img.shields.io/github/v/release/hongkongkiwi/opnsense-os-proxycheap?label=release" alt="Latest Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-BSD--2--Clause-blue.svg" alt="License: BSD-2-Clause" /></a>
+  <img src="https://img.shields.io/badge/OPNsense-24%20%2F%2025%20%2F%2026-D94F00.svg" alt="OPNsense 24 / 25 / 26" />
+  <img src="https://img.shields.io/badge/FreeBSD-14%20%2F%2015%20amd64-AB2B28.svg" alt="FreeBSD 14 / 15 amd64" />
+  <img src="https://img.shields.io/badge/daemon-Rust-000000.svg?logo=rust" alt="Rust Daemon" />
+</p>
+
+<p>
+  <a href="#screenshot">Screenshot</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#development--tests">Development</a> ·
+  <a href="#uninstall">Uninstall</a>
+</p>
+
+</div>
 
 > Unofficial project. Not affiliated with Proxy-Cheap.
 
+---
+
+## Screenshot
+
+> Showcase visual illustrating the **Services → Proxy-Cheap → Overview** panel.
+
+![OPNsense Proxy-Cheap Dashboard](docs/images/dashboard.png)
+
+---
+
 ## Features
 
-- **Account Login & Sync**: Supports **API Key + API Secret** (`X-Api-Key` / `X-Api-Secret`, recommended for headless routers) and **Dashboard Session JWT** (`JWTproduction` / `JWTstaging`, sent as `Authorization: Bearer`, matching Proxy-Cheap's browser extension). Validates credentials with `GET /account/balance` and syncs proxies from `GET /proxies`.
+- **Account Login & Sync**: Supports **API Key + API Secret** (`X-Api-Key` / `X-Api-Secret`, recommended for headless routers) and **Dashboard Session JWT** (`JWTproduction` / `JWTstaging`, sent as `Authorization: Bearer`). Validates credentials with `GET /account/balance` and syncs proxies from `GET /proxies`.
 - **Proxy Lifecycle Actions**: 1-click **Set as Connection Default**, **Test Health/Latency/Exit IP**, **Whitelist Router WAN IP** (plus optional auto-whitelist), **Switch Protocol** (`HTTP` ↔ `SOCKS5`), **Change Auth Type**, **Rotate IP** (static mobile proxies), and **Auto-Extend** awareness.
 - **Connection Default & Specific Routing**:
   - **Transparent Mode** (toggleable): FreeBSD `PF rdr` → dedicated `xray-core` `dokodemo-door` (`tproxy: redirect`) with TLS/HTTP SNI sniffing for domain-based split routing. Blocks external UDP/443 (QUIC) so browsers fall back to TCP/443 TLS for SNI routing.
   - **Explicit Local Proxy Mode**: Optional local SOCKS5 (`:10810`) and HTTP (`:18080`) listeners obeying the same default + routing rules, plus optional dedicated per-proxy local ports.
   - **Source Rules**: Match OPNsense interfaces, IP/CIDR subnets, or Firewall Aliases → specific proxy, Routing Profile, Direct WAN, or Block.
   - **Routing Profiles & Lists**: Curated Preset Lists (countries, AI services, streaming, split-tunnel, adblock) + Custom Inline/URL/ASN Lists.
+- **Native OPNsense Integration**: Lives under **Services → Proxy-Cheap**, persists in `/conf/config.xml`, includes a Dashboard Widget (`ProxyCheap`), and ships `proxycheap_syslog()` + `OPNsense/Syslog/local/proxycheap.conf`.
 - **Coexistence & Integration with `os-selfservicevpn`**:
   - Strictly isolated resources: PF anchor `proxycheap`, config `/usr/local/etc/proxycheap/xray.json`, PID `/var/run/proxycheap-xray.pid`, Xray API port `10086`, tproxy port `12346` (vs `selfservicevpn`'s `10085`/`12345`), and `/var/db/proxycheap*`.
   - PF rules automatically exclude `awg*` interfaces and `selfservicevpn` listen ports/exit IPs.
   - Opt-in **Sync to Self-Service VPN Exit Nodes** upserts Proxy-Cheap proxies into `OPNsense\SelfServiceVPN\ExitNode` using deterministic `pc-<id>` tags so client/profile UUID links stay intact across credential/port/protocol updates.
 
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  LAN["LAN / VLAN / Aliases"] --> PF["FreeBSD PF rdr\n(anchor: proxycheap)"]
+  PF --> Xray["Dedicated xray-core\n(:12346 / API :10086)"]
+  Xray --> PC["Proxy-Cheap Upstreams\n(SOCKS5 / HTTP)"]
+  Xray -.->|"Fallback / Direct"| WAN["Direct WAN"]
+```
+
 ## Why `PF rdr` + `xray-core`?
 
 Proxy-Cheap only provides **SOCKS5 and HTTP/HTTPS CONNECT** proxy endpoints (Layer 5/7), not Layer 3 VPN tunnels (WireGuard/OpenVPN). FreeBSD `PF` operates on IP packets and cannot execute SOCKS5/HTTP handshakes or read TLS SNI / HTTP Host headers. Turning `transparent_enabled` **OFF** disables all `PF rdr` rules if you only want local SOCKS5/HTTP proxy ports or `os-selfservicevpn` Exit Node sync.
+
+---
 
 ## Installation
 
@@ -43,11 +92,13 @@ fetch -o - https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-proxycheap
 ./scripts/build-pkg.sh
 ```
 
+---
+
 ## Development & Tests
 
 ```sh
 cd daemon && cargo test
-find src -name '*.php' -print0 | xargs -0 -n1 php -l
+find src tests -name '*.php' -print0 | xargs -0 -n1 php -l
 php tests/php_unit_test.php
 ```
 

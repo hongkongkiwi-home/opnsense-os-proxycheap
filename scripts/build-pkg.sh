@@ -5,6 +5,8 @@ set -eu
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+DEFAULT_ABI="$(pkg config ABI 2>/dev/null || echo FreeBSD:15:amd64)"
+ABI="${PROXYCHEAP_ABI:-${DEFAULT_ABI}}"
 DEFAULT_VERSION="$(awk -F= '/^PLUGIN_VERSION/ {gsub(/[ \t]/, "", $2); print $2; exit}' "$REPO_ROOT/Makefile" 2>/dev/null || echo 1.0.0)"
 VERSION="${PROXYCHEAP_VERSION:-${DEFAULT_VERSION:-1.0.0}}"
 STAGE="$REPO_ROOT/dist/pkg-stage"
@@ -38,10 +40,10 @@ comment: "Proxy-Cheap account sync & policy routing plugin for OPNsense (PF + Xr
 www: "https://github.com/hongkongkiwi/opnsense-os-proxycheap"
 maintainer: "andy@starship.nexus"
 prefix: "/"
-abi: "${PROXYCHEAP_ABI:-FreeBSD:14:amd64}"
+abi: "${ABI}"
 desc: "OPNsense plugin + lightweight Rust daemon to authenticate with Proxy-Cheap, sync upstream SOCKS5/HTTP proxies, manage WAN IP whitelisting and rotation, and route LAN/VLAN/alias traffic or local proxy listeners via FreeBSD PF + Xray-core. Coexists cleanly with os-selfservicevpn."
 scripts: {
-  post-install: "if [ -f /usr/local/etc/rc.d/configd ]; then /usr/local/etc/rc.d/configd restart; fi\nif [ -f /usr/local/opnsense/mvc/script/run_migrations.php ]; then /usr/local/opnsense/mvc/script/run_migrations.php OPNsense/ProxyCheap; fi\nif [ -x /usr/local/sbin/configctl ]; then /usr/local/sbin/configctl template reload OPNsense/ProxyCheap >/dev/null 2>&1 || true; fi\nif [ -f /usr/local/etc/rc.configure_plugins ]; then /usr/local/etc/rc.configure_plugins POST_INSTALL; fi\n/usr/local/etc/rc.syshook.d/start/90-proxycheap --no-reconfigure >/dev/null 2>&1 || true"
+  post-install: "if [ -f /usr/local/etc/rc.d/configd ]; then /usr/local/etc/rc.d/configd restart; fi\nif [ -f /usr/local/opnsense/mvc/script/run_migrations.php ]; then /usr/local/opnsense/mvc/script/run_migrations.php OPNsense/ProxyCheap; fi\nif [ -x /usr/local/sbin/configctl ]; then /usr/local/sbin/configctl template reload OPNsense/ProxyCheap >/dev/null 2>&1 || true; /usr/local/sbin/configctl template reload OPNsense/Syslog >/dev/null 2>&1 || true; /usr/local/sbin/configctl syslog reload >/dev/null 2>&1 || true; fi\nif [ -f /usr/local/etc/rc.configure_plugins ]; then /usr/local/etc/rc.configure_plugins POST_INSTALL; fi\n/usr/local/etc/rc.syshook.d/start/90-proxycheap --no-reconfigure >/dev/null 2>&1 || true"
   pre-deinstall: "[ -x /usr/local/etc/rc.d/proxycheap ] && /usr/local/etc/rc.d/proxycheap stop >/dev/null 2>&1 || true; pfctl -a proxycheap -F all >/dev/null 2>&1 || true; rm -f /etc/rc.conf.d/proxycheap"
   post-deinstall: "if [ -f /usr/local/etc/rc.configure_plugins ]; then /usr/local/etc/rc.configure_plugins POST_DEINSTALL; fi"
 }
