@@ -53,8 +53,24 @@ pub fn is_safe_pf_alias(s: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
 
-fn is_selfservicevpn_iface(cfg: &PluginConfig, dev: &str) -> bool {
-    if dev.starts_with("awg") {
+fn is_excluded_tunnel_iface(cfg: &PluginConfig, dev: &str) -> bool {
+    const EXCLUDED_PREFIXES: &[&str] = &[
+        "awg",
+        "tailscale",
+        "zt",
+        "wg",
+        "ovpn",
+        "tun",
+        "tap",
+        "gif",
+        "gre",
+        "enc",
+        "lo",
+        "pflog",
+        "pfsync",
+        "ipsec",
+    ];
+    if EXCLUDED_PREFIXES.iter().any(|p| dev.starts_with(p)) {
         return true;
     }
     !cfg.selfservicevpn.awg_interface.is_empty() && dev == cfg.selfservicevpn.awg_interface
@@ -311,14 +327,20 @@ pub fn render_xray_config(
         "outboundTag": "block"
     }));
 
-    // Anti-loop & anti-lockout: bypass upstream proxy IPs, Proxy-Cheap API, and LAN/private CIDRs
+    // Anti-loop & anti-lockout: bypass upstream proxy IPs, Proxy-Cheap API, Tailscale/ZeroTier, and LAN/private CIDRs
     let mut bypass_ips = vec![
         "10.0.0.0/8".to_string(),
         "172.16.0.0/12".to_string(),
         "192.168.0.0/16".to_string(),
         "100.64.0.0/10".to_string(),
+        "169.254.0.0/16".to_string(),
+        "198.18.0.0/15".to_string(),
+        "224.0.0.0/4".to_string(),
+        "240.0.0.0/4".to_string(),
         "fc00::/7".to_string(),
+        "fd7a:115c:a1e0::/48".to_string(),
         "fe80::/10".to_string(),
+        "ff00::/8".to_string(),
     ];
     for node in cfg.proxies.values() {
         for cand in [node.host.trim(), node.public_ip.trim()] {
@@ -338,9 +360,26 @@ pub fn render_xray_config(
         "ip": bypass_ips,
         "outboundTag": "direct"
     }));
+    let mut bypass_domains = vec![
+        "domain:proxy-cheap.com".to_string(),
+        "domain:localhost".to_string(),
+        "domain:local".to_string(),
+        "domain:lan".to_string(),
+        "domain:home.arpa".to_string(),
+        "domain:ts.net".to_string(),
+        "domain:tailscale.com".to_string(),
+        "domain:tailscale.io".to_string(),
+        "domain:zerotier.com".to_string(),
+    ];
+    for d in &cfg.local_domains {
+        let entry = format!("domain:{d}");
+        if !bypass_domains.contains(&entry) {
+            bypass_domains.push(entry);
+        }
+    }
     routing_rules.push(json!({
         "type": "field",
-        "domain": ["domain:proxy-cheap.com"],
+        "domain": bypass_domains,
         "outboundTag": "direct"
     }));
 
@@ -654,10 +693,14 @@ pub fn render_pf_anchor(cfg: &PluginConfig) -> String {
         "100.64.0.0/10",
         "127.0.0.0/8",
         "169.254.0.0/16",
+        "198.18.0.0/15",
         "224.0.0.0/4",
+        "240.0.0.0/4",
         "::1/128",
         "fc00::/7",
+        "fd7a:115c:a1e0::/48",
         "fe80::/10",
+        "ff00::/8",
     ]
     .into_iter()
     .map(String::from)
@@ -723,7 +766,7 @@ pub fn render_pf_anchor(cfg: &PluginConfig) -> String {
                 .get(key)
                 .map(|i| i.device.as_str())
                 .unwrap_or(key);
-            if is_safe_pf_iface(dev) && !is_selfservicevpn_iface(cfg, dev) {
+            if is_safe_pf_iface(dev) && !is_excluded_tunnel_iface(cfg, dev) {
                 capture_devs.insert(dev.to_string());
             }
         }
@@ -769,6 +812,9 @@ pub fn render_pf_anchor(cfg: &PluginConfig) -> String {
             }
             if g.block_quic_udp443 {
                 filter_rules.push(format!(
+                    "pass in quick on {dev} proto udp from any to (self) port 443 keep state"
+                ));
+                filter_rules.push(format!(
                     "block drop in quick on {dev} inet proto udp from any to !<proxycheap_bypass> port 443"
                 ));
                 if g.ipv6_enabled {
@@ -812,7 +858,7 @@ mod tests {
         let mut cfg = PluginConfig::default();
         cfg.general.enabled = true;
         cfg.general.transparent_enabled = true;
-        cfg.general.capture_interfaces = "lan,awg_if".into();
+        cfg.general.capture_interfaces = "lan,awg_if,ts_if,zt_if".into();
         cfg.general.tproxy_port = 12346;
         cfg.interfaces.insert(
             "lan".into(),
@@ -829,6 +875,22 @@ mod tests {
             OpnInterface {
                 key: "awg_if".into(),
                 device: "awg0".into(),
+                ..Default::default()
+            },
+        );
+        cfg.interfaces.insert(
+            "ts_if".into(),
+            OpnInterface {
+                key: "ts_if".into(),
+                device: "tailscale0".into(),
+                ..Default::default()
+            },
+        );
+        cfg.interfaces.insert(
+            "zt_if".into(),
+            OpnInterface {
+                key: "zt_if".into(),
+                device: "ztanv9hnl3srbfe".into(),
                 ..Default::default()
             },
         );
@@ -860,7 +922,11 @@ mod tests {
 
         let pf = render_pf_anchor(&cfg);
         assert!(pf.contains("45.1.2.3"));
+        assert!(pf.contains("198.18.0.0/15"));
+        assert!(pf.contains("fd7a:115c:a1e0::/48"));
         assert!(!pf.contains("on awg0"));
+        assert!(!pf.contains("on tailscale0"));
+        assert!(!pf.contains("on ztanv9hnl3srbfe"));
         let rdr_pos = pf.find("rdr pass on igb1").unwrap();
         let no_rdr_pos = pf.find("no rdr on igb1").unwrap();
         let pass_pos = pf.find("pass out quick").unwrap();
@@ -913,10 +979,17 @@ mod tests {
             },
         );
         cfg.general.default_routing_profile_uuid = "rp1".into();
+        cfg.local_domains = vec!["home".into(), "opnsense.starship.nexus".into()];
         let xray = render_xray_config(&cfg, &BTreeMap::new());
         let s = serde_json::to_string(&xray).unwrap();
         assert!(s.contains("\"45.1.2.3/32\""));
         assert!(s.contains("domain:proxy-cheap.com"));
+        assert!(s.contains("domain:home"));
+        assert!(s.contains("domain:opnsense.starship.nexus"));
+        assert!(s.contains("domain:ts.net"));
+        assert!(s.contains("domain:tailscale.com"));
+        assert!(s.contains("domain:zerotier.com"));
+        assert!(s.contains("198.18.0.0/15"));
         assert!(s.contains("\"port\":10811"));
         assert!(s.contains("domain:example.com"));
         assert!(s.contains("\"outboundTag\":\"proxy-pc-1\""));

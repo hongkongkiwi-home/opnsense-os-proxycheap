@@ -122,9 +122,20 @@ class GeneralController extends ApiMutableModelControllerBase
         $cfg = Config::getInstance()->object();
         $out = [];
         if (isset($cfg->interfaces)) {
+            $excludedPrefixes = ['awg', 'tailscale', 'zt', 'wg', 'ovpn', 'tun', 'tap', 'gif', 'gre', 'enc', 'lo', 'pflog', 'pfsync', 'ipsec'];
             foreach ($cfg->interfaces->children() as $key => $ifNode) {
                 $dev = trim((string)$ifNode->if);
-                if ($dev === '' || str_starts_with($dev, 'awg')) {
+                if ($dev === '') {
+                    continue;
+                }
+                $skip = false;
+                foreach ($excludedPrefixes as $pfx) {
+                    if (str_starts_with($dev, $pfx)) {
+                        $skip = true;
+                        break;
+                    }
+                }
+                if ($skip) {
                     continue;
                 }
                 $descr = trim((string)$ifNode->descr);

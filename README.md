@@ -10,7 +10,7 @@ Native OPNsense plugin and lightweight pure-Rust daemon (`proxycheap-daemon`) to
 - **Proxy Lifecycle Actions**: 1-click **Set as Connection Default**, **Test Health/Latency/Exit IP**, **Whitelist Router WAN IP** (plus optional auto-whitelist), **Switch Protocol** (`HTTP` ↔ `SOCKS5`), **Change Auth Type**, **Rotate IP** (static mobile proxies), and **Auto-Extend** awareness.
 - **Connection Default & Specific Routing**:
   - **Transparent Mode** (toggleable): FreeBSD `PF rdr` → dedicated `xray-core` `dokodemo-door` (`tproxy: redirect`) with TLS/HTTP SNI sniffing for domain-based split routing. Blocks external UDP/443 (QUIC) so browsers fall back to TCP/443 TLS for SNI routing.
-  - **Explicit Local Proxy Mode**: Optional local SOCKS5 (`:1080`) and HTTP (`:8080`) listeners obeying the same default + routing rules, plus optional dedicated per-proxy local ports.
+  - **Explicit Local Proxy Mode**: Optional local SOCKS5 (`:10810`) and HTTP (`:18080`) listeners obeying the same default + routing rules, plus optional dedicated per-proxy local ports.
   - **Source Rules**: Match OPNsense interfaces, IP/CIDR subnets, or Firewall Aliases → specific proxy, Routing Profile, Direct WAN, or Block.
   - **Routing Profiles & Lists**: Curated Preset Lists (countries, AI services, streaming, split-tunnel, adblock) + Custom Inline/URL/ASN Lists.
 - **Coexistence & Integration with `os-selfservicevpn`**:

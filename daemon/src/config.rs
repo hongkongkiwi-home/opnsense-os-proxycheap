@@ -21,6 +21,9 @@ pub struct PluginConfig {
     /// Coexistence info when os-selfservicevpn is installed in config.xml
     #[serde(default)]
     pub selfservicevpn: SelfServiceVpnInfo,
+    /// Local OPNsense domain and WebGUI alternate hostnames for automatic direct bypass
+    #[serde(default)]
+    pub local_domains: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -101,8 +104,8 @@ impl Default for GeneralConfig {
             xray_api_port: 10086,
             local_proxy_enabled: true,
             local_proxy_bind: "127.0.0.1".into(),
-            local_socks_port: 1080,
-            local_http_port: 8080,
+            local_socks_port: 10810,
+            local_http_port: 18080,
             local_proxy_auth_enabled: false,
             local_proxy_username: String::new(),
             local_proxy_password: String::new(),
@@ -444,6 +447,22 @@ pub fn parse_opnsense_xml(xml: &str) -> Result<PluginConfig, String> {
                     }
                 }
 
+                // <system><domain> and <system><webgui><althostnames>
+                if stack.len() == 2 && stack[0] == "opnsense" && stack[1] == "system" && tag == "domain" && !val.is_empty() {
+                    push_local_domain(&mut cfg.local_domains, &val);
+                }
+                if stack.len() == 3
+                    && stack[0] == "opnsense"
+                    && stack[1] == "system"
+                    && stack[2] == "webgui"
+                    && tag == "althostnames"
+                    && !val.is_empty()
+                {
+                    for part in val.split(|c: char| c.is_whitespace() || c == ',' || c == ';') {
+                        push_local_domain(&mut cfg.local_domains, part);
+                    }
+                }
+
                 // <interfaces>/<key>/*
                 if let Some(ref key) = cur_iface_key.clone() {
                     if stack.len() == 3 && &stack[2] == key {
@@ -526,6 +545,24 @@ pub fn parse_opnsense_xml(xml: &str) -> Result<PluginConfig, String> {
     }
 
     Ok(cfg)
+}
+
+fn push_local_domain(out: &mut Vec<String>, raw: &str) {
+    let clean = raw
+        .trim()
+        .trim_end_matches('.')
+        .to_ascii_lowercase();
+    if clean.is_empty()
+        || clean.len() > 253
+        || !clean
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
+    {
+        return;
+    }
+    if !out.contains(&clean) {
+        out.push(clean);
+    }
 }
 
 fn apply_general_field(g: &mut GeneralConfig, tag: &str, val: &str) {
@@ -656,6 +693,12 @@ mod tests {
     fn parses_proxycheap_interfaces_aliases_and_selfservicevpn() {
         let xml = r#"
         <opnsense>
+          <system>
+            <domain>home</domain>
+            <webgui>
+              <althostnames>opnsense.starship.nexus portal.starship.nexus</althostnames>
+            </webgui>
+          </system>
           <interfaces>
             <lan><if>igb1</if><ipaddr>192.168.1.1</ipaddr><subnet>24</subnet><descr>LAN</descr></lan>
             <opt1><if>vlan20</if><ipaddr>10.20.0.1</ipaddr><subnet>24</subnet><descr>IOT</descr></opt1>
@@ -723,5 +766,9 @@ mod tests {
         assert!(cfg.selfservicevpn.listen_ports.contains(&8443));
         assert_eq!(cfg.proxies["p1"].host, "1.2.3.4");
         assert_eq!(cfg.source_rules["sr1"].source_value, "ProxyHosts");
+        assert_eq!(
+            cfg.local_domains,
+            vec!["home", "opnsense.starship.nexus", "portal.starship.nexus"]
+        );
     }
 }

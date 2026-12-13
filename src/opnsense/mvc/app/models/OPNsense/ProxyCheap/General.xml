@@ -99,11 +99,11 @@
             <Required>Y</Required>
         </local_proxy_bind>
         <local_socks_port type="PortField">
-            <Default>1080</Default>
+            <Default>10810</Default>
             <Required>Y</Required>
         </local_socks_port>
         <local_http_port type="PortField">
-            <Default>8080</Default>
+            <Default>18080</Default>
             <Required>Y</Required>
         </local_http_port>
         <local_proxy_auth_enabled type="BooleanField">
