@@ -10,7 +10,7 @@ jobs:
   test-php-and-rust:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: PHP syntax & unit tests
         run: |
           find src -name '*.php' -print0 | xargs -0 -n1 php -l
@@ -24,7 +24,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build FreeBSD amd64 binary & .pkg
         uses: vmactions/freebsd-vm@v1
         with:
