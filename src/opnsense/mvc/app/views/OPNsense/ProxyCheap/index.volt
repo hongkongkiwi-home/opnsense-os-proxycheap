@@ -25,6 +25,20 @@
 .pc-rule-row input, .pc-rule-row select { font-size: 12px; flex: 1 1 140px; min-width: 0; }
 #frm_general .tokenfield .token { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.40); color: inherit; }
 #frm_general .tokenfield .token .close { color: inherit; opacity: 0.75; }
+.pc-connect-card { border: 1px solid rgba(56, 189, 248, 0.34); border-radius: 10px; background: rgba(56, 189, 248, 0.05); padding: 14px 16px; margin-bottom: 16px; }
+.pc-connect-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.pc-connect-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; margin: 0; }
+.pc-connect-title i { color: #38bdf8; }
+.pc-connect-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(148, 163, 184, 0.20); }
+.pc-connect-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.pc-connect-tab { cursor: pointer; border-radius: 999px; font-size: 12px; font-weight: 600; padding: 5px 12px; border: 1px solid rgba(148, 163, 184, 0.30); background: rgba(148, 163, 184, 0.08); color: inherit; }
+.pc-connect-tab:hover { border-color: rgba(56, 189, 248, 0.50); }
+.pc-connect-tab.active { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.55); color: #38bdf8; }
+.pc-connect-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
+.pc-connect-field label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.78; margin-bottom: 4px; }
+.pc-connect-hint { font-size: 12px; opacity: 0.80; margin: 6px 0 8px; }
+.pc-connect-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.pc-connect-status { font-size: 12.5px; }
 </style>
 
 <div class="content-box">
@@ -183,6 +197,62 @@
     {% endif %}
 
     {% if curSection == 'settings' %}
+    <div id="pc-quick-connect" class="pc-connect-card">
+      <div class="pc-connect-hdr">
+        <div class="pc-connect-title">
+          <i class="fa fa-plug"></i>
+          <span>Quick Connect Proxy-Cheap Account</span>
+          <span id="pc-qc-badge"><span class="pc-badge pc-badge-info">Checking...</span></span>
+        </div>
+        <button type="button" id="pc-qc-toggle" class="btn btn-xs btn-default" style="display:none;">
+          <i class="fa fa-exchange"></i> Reconnect / Switch Auth
+        </button>
+      </div>
+      <div id="pc-qc-body" class="pc-connect-body">
+        <div class="pc-connect-tabs" role="tablist" aria-label="Authentication method">
+          <button type="button" class="pc-connect-tab active" data-mode="api_key"><i class="fa fa-key"></i> API Key + Secret (Recommended)</button>
+          <button type="button" class="pc-connect-tab" data-mode="session_token"><i class="fa fa-chrome"></i> Session JWT (Browser Cookie)</button>
+        </div>
+
+        <div id="pc-qc-pane-api">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;">
+            <a class="btn btn-xs btn-info" href="https://app.proxy-cheap.com/api-keys" target="_blank" rel="noopener"><i class="fa fa-external-link"></i> Open Proxy-Cheap API Keys</a>
+            <span class="pc-connect-hint" style="margin:0;">Full plugin access with no ~30-day expiry.</span>
+          </div>
+          <div class="pc-connect-grid">
+            <div class="pc-connect-field">
+              <label for="pc-qc-api-key">API Key</label>
+              <input id="pc-qc-api-key" type="text" class="form-control input-sm" autocomplete="off" placeholder="Paste API Key" />
+            </div>
+            <div class="pc-connect-field">
+              <label for="pc-qc-api-secret">API Secret</label>
+              <input id="pc-qc-api-secret" type="password" class="form-control input-sm" autocomplete="new-password" placeholder="Paste API Secret" />
+            </div>
+          </div>
+        </div>
+
+        <div id="pc-qc-pane-jwt" style="display:none;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;">
+            <a class="btn btn-xs btn-info" href="https://app.proxy-cheap.com/" target="_blank" rel="noopener"><i class="fa fa-external-link"></i> Open Proxy-Cheap Dashboard</a>
+            <span class="pc-connect-hint" style="margin:0;">After signing in, open DevTools &rarr; <strong>Application &rarr; Cookies &rarr; JWTproduction</strong> and paste below.</span>
+          </div>
+          <div class="pc-connect-field">
+            <label for="pc-qc-jwt">Session JWT or Cookie Header</label>
+            <input id="pc-qc-jwt" type="password" class="form-control input-sm" autocomplete="new-password" placeholder="Paste raw JWT, Bearer ..., JWTproduction=..., or full Cookie: header" />
+            <div id="pc-qc-jwt-preview" style="margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <div class="pc-connect-actions">
+          <button type="button" id="pc-qc-connect" class="btn btn-sm btn-success"><i class="fa fa-plug"></i> Connect &amp; Sync</button>
+          <label style="margin:0;font-size:12px;font-weight:normal;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="pc-qc-enable" checked /> Enable Proxy-Cheap service
+          </label>
+          <span id="pc-qc-msg" class="pc-connect-status text-muted"></span>
+        </div>
+      </div>
+    </div>
+
     {{ partial("layout_partials/base_form", ['fields': generalForm, 'id': 'frm_general']) }}
     <div class="pc-toolbar" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(148, 163, 184, 0.2);">
       <button class="btn btn-primary" id="pc-btn-save-general"><i class="fa fa-save"></i> Save Settings</button>
@@ -253,11 +323,12 @@ $(document).ready(function () {
     return '<span class="pc-badge pc-badge-ok">Session JWT &middot; ' + diffDays + 'd left (' + dt + ')</span>';
   }
 
-  function renderAuthBadge(account, fallbackStatus) {
-    const $el = $('#pc-card-auth');
+  function renderAuthBadge(account, fallbackStatus, targetSelector) {
+    const $el = $(targetSelector || '#pc-card-auth');
     if (!$el.length) return;
     if (account && account.auth_method === 'api-key') {
-      $el.html('<span class="pc-badge pc-badge-ok">API Key</span>');
+      const bal = account.balance != null ? (' &middot; $' + Number(account.balance).toFixed(2)) : '';
+      $el.html('<span class="pc-badge pc-badge-ok">API Key' + bal + '</span>');
       return;
     }
     if (account && account.auth_method === 'session-token') {
@@ -272,11 +343,15 @@ $(document).ready(function () {
       } else if (fallbackStatus.has_session_token) {
         $el.html(fallbackStatus.session_expires_at ? formatJwtExpiryBadge(fallbackStatus.session_expires_at) : '<span class="pc-badge pc-badge-info">Session JWT</span>');
       } else {
-        $el.html('<a href="/ui/proxycheap/index/settings" class="pc-badge pc-badge-warn" style="text-decoration:none;">Not configured &rarr; Set up</a>');
+        const label = targetSelector === '#pc-qc-badge' ? 'Not configured' : 'Not configured &rarr; Set up';
+        $el.html(targetSelector === '#pc-qc-badge'
+          ? '<span class="pc-badge pc-badge-warn">' + label + '</span>'
+          : '<a href="/ui/proxycheap/index/settings" class="pc-badge pc-badge-warn" style="text-decoration:none;">' + label + '</a>');
       }
     }
   }
 
+  let pcQcManualToggle = false;
   function refreshToolbarAccountState() {
     ajaxGet('/api/proxycheap/general/account_status', {}, function (st) {
       const configured = !!(st && (st.has_api_key || st.has_session_token));
@@ -286,7 +361,14 @@ $(document).ready(function () {
         $('#pc-btn-setup-account').toggle(!configured);
       }
       if ($('#pc-card-auth').length) {
-        renderAuthBadge(st && st.account, st);
+        renderAuthBadge(st && st.account, st, '#pc-card-auth');
+      }
+      if ($('#pc-quick-connect').length) {
+        renderAuthBadge(st && st.account, st, '#pc-qc-badge');
+        $('#pc-qc-toggle').toggle(configured);
+        if (!pcQcManualToggle) {
+          $('#pc-qc-body').toggle(!configured);
+        }
       }
     });
   }
@@ -454,33 +536,114 @@ $(document).ready(function () {
         refreshToolbarAccountState();
       });
     });
-    $('#pc-btn-connect-sync').click(function () {
+    function runConnectAndSync($statusEl) {
+      const show = function (msg, cls) {
+        setMsg(msg);
+        if ($statusEl && $statusEl.length) {
+          $statusEl.text(msg).removeClass('text-muted text-success text-danger text-warning').addClass(cls || 'text-muted');
+        }
+      };
       if ($('#general\\.session_token').length) {
         $('#general\\.session_token').val(extractJwt($('#general\\.session_token').val()));
         updateJwtPreview();
       }
-      setMsg('Saving credentials...');
+      show('Saving credentials...', 'text-muted');
       saveFormToEndpoint('/api/proxycheap/general/set', 'frm_general', function () {
-        refreshToolbarAccountState();
-        setMsg('Testing login...');
+        show('Testing login...', 'text-muted');
         ajaxCall('/api/proxycheap/general/test_auth', {}, function (d) {
           if (!d || !d.ok) {
-            setMsg('Auth failed: ' + (d && d.error || 'invalid credentials'));
+            show('Auth failed: ' + (d && d.error || 'invalid credentials'), 'text-danger');
+            refreshToolbarAccountState();
             return;
           }
           const bal = d.balance != null ? ('$' + Number(d.balance).toFixed(2)) : '?';
-          setMsg('Auth OK (' + d.auth_method + ', balance ' + bal + '). Syncing proxies...');
+          show('Auth OK (' + d.auth_method + ', balance ' + bal + '). Syncing proxies...', 'text-muted');
           ajaxCall('/api/proxycheap/general/sync_account', {}, function (s) {
+            pcQcManualToggle = false;
+            refreshToolbarAccountState();
             if (s && s.ok) {
               const cnt = (s.proxy_count != null) ? s.proxy_count : '?';
-              setMsg('Connected (' + d.auth_method + '), balance ' + bal + ', synced ' + cnt + ' proxies.');
+              show('Connected (' + d.auth_method + '), balance ' + bal + ', synced ' + cnt + ' proxies.', 'text-success');
               loadOverview();
             } else {
-              setMsg('Auth OK (' + bal + '), but sync failed: ' + (s && s.error || 'unknown'));
+              show('Auth OK (' + bal + '), but sync failed: ' + (s && s.error || 'unknown'), 'text-warning');
             }
           });
         });
       });
+    }
+
+    let pcQcMode = 'api_key';
+    function setQcMode(mode) {
+      pcQcMode = (mode === 'session_token') ? 'session_token' : 'api_key';
+      $('.pc-connect-tab').removeClass('active');
+      $('.pc-connect-tab[data-mode="' + pcQcMode + '"]').addClass('active');
+      $('#pc-qc-pane-api').toggle(pcQcMode === 'api_key');
+      $('#pc-qc-pane-jwt').toggle(pcQcMode === 'session_token');
+    }
+
+    function updateQcJwtPreview() {
+      const $inp = $('#pc-qc-jwt');
+      const $prev = $('#pc-qc-jwt-preview');
+      if (!$inp.length || !$prev.length) return;
+      const raw = $inp.val() || '';
+      const clean = extractJwt(raw);
+      if (raw && clean && clean !== raw) {
+        $inp.val(clean);
+      }
+      if (!clean) {
+        $prev.html('');
+        return;
+      }
+      const exp = decodeJwtExp(clean);
+      $prev.html(exp
+        ? formatJwtExpiryBadge(exp)
+        : '<span class="pc-badge pc-badge-warn">Not a recognizable JWT (will send as Bearer)</span>');
+    }
+
+    $('#pc-qc-toggle').click(function () {
+      pcQcManualToggle = true;
+      $('#pc-qc-body').slideToggle(150);
+    });
+    $('.pc-connect-tab').click(function () {
+      setQcMode($(this).data('mode'));
+    });
+    $('#pc-qc-jwt').on('input change blur', updateQcJwtPreview).on('paste', function () {
+      setTimeout(updateQcJwtPreview, 0);
+    });
+    $('#pc-qc-connect').click(function () {
+      const $msg = $('#pc-qc-msg');
+      $('#general\\.auth_mode').val(pcQcMode);
+      if ($('#general\\.auth_mode').hasClass('selectpicker')) {
+        $('#general\\.auth_mode').selectpicker('refresh');
+      }
+      if (pcQcMode === 'session_token') {
+        const tok = extractJwt($('#pc-qc-jwt').val());
+        if (!tok) {
+          $msg.text('Paste a Proxy-Cheap Session JWT first.').removeClass('text-muted text-success').addClass('text-danger');
+          return;
+        }
+        $('#general\\.session_token').val(tok);
+        updateJwtPreview();
+      } else {
+        const key = ($('#pc-qc-api-key').val() || '').trim();
+        const sec = ($('#pc-qc-api-secret').val() || '').trim();
+        if (!key || !sec) {
+          $msg.text('Enter both API Key and API Secret.').removeClass('text-muted text-success').addClass('text-danger');
+          return;
+        }
+        $('#general\\.api_key').val(key);
+        $('#general\\.api_secret').val(sec);
+      }
+      if ($('#pc-qc-enable').prop('checked')) {
+        $('#general\\.enabled').prop('checked', true);
+      }
+      updateAuthModeUI();
+      runConnectAndSync($msg);
+    });
+
+    $('#pc-btn-connect-sync').click(function () {
+      runConnectAndSync($('#pc-qc-msg'));
     });
     $('#pc-btn-test-auth').click(function () {
       setMsg('Testing login...');
