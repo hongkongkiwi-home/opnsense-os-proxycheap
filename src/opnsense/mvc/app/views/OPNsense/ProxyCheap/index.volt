@@ -1,25 +1,38 @@
 {# OPNsense Proxy-Cheap Admin View #}
 <style>
-.pc-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.pc-card { border: 1px solid #ddd; border-radius: 6px; padding: 14px; background: #fff; }
-.pc-card-label { font-size: 11px; text-transform: uppercase; color: #777; margin-bottom: 4px; }
-.pc-card-value { font-size: 20px; font-weight: 600; }
-.pc-badge { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; }
-.pc-badge-ok { background: #dff0d8; color: #3c763d; }
-.pc-badge-err { background: #f2dede; color: #a94442; }
-.pc-badge-info { background: #d9edf7; color: #31708f; }
-.pc-log { background: #1e1e1e; color: #d4d4d4; padding: 12px; border-radius: 4px; max-height: 360px; overflow: auto; font-family: monospace; font-size: 12px; white-space: pre-wrap; }
+.pc-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 1180px) { .pc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .pc-cards { grid-template-columns: 1fr; } }
+.pc-card { border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 8px; padding: 14px 16px; background: rgba(148, 163, 184, 0.06); min-width: 0; color: inherit; }
+.pc-card-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.72; margin-bottom: 6px; }
+.pc-card-value { font-size: 20px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.pc-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.pc-badge-ok { background: rgba(34, 197, 94, 0.16); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.38); }
+.pc-badge-warn { background: rgba(245, 158, 11, 0.16); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.40); }
+.pc-badge-err { background: rgba(239, 68, 68, 0.16); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.40); }
+.pc-badge-info { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.38); }
+.pc-log { background: rgba(15, 23, 42, 0.72); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.24); padding: 12px; border-radius: 6px; max-height: 360px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
 .pc-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
 .pc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.pc-chip { cursor: pointer; display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; background: #eee; border: 1px solid #ccc; }
-.pc-chip:hover { background: #e2e8f0; }
-.pc-rule-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
-.pc-rule-row input, .pc-rule-row select { font-size: 12px; }
+.pc-chip { cursor: pointer; display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.38); }
+.pc-chip:hover { background: rgba(56, 189, 248, 0.22); }
+.pc-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pc-table-wrap .bootgrid-table { width: 100%; min-width: 720px; }
+.pc-table-wrap .bootgrid-table th { white-space: nowrap; }
+.pc-table-wrap .tabulator .tabulator-tableholder { min-height: 76px !important; }
+.pc-table-wrap .tabulator .tabulator-placeholder { padding: 14px 12px 24px !important; }
+.pc-rule-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; align-items: center; }
+.pc-rule-row input, .pc-rule-row select { font-size: 12px; flex: 1 1 140px; min-width: 0; }
+#frm_general .tokenfield .token { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.40); color: inherit; }
+#frm_general .tokenfield .token .close { color: inherit; opacity: 0.75; }
 </style>
 
 <div class="content-box">
   <div class="content-box-main">
     <div class="pc-toolbar">
+      {% if curSection != 'settings' %}
+      <a class="btn btn-warning" id="pc-btn-setup-account" href="/ui/proxycheap/index/settings" style="display:none;"><i class="fa fa-key"></i> Connect Account</a>
+      {% endif %}
       <button class="btn btn-primary" id="pc-btn-sync"><i class="fa fa-refresh"></i> Sync Proxy-Cheap Account</button>
       <button class="btn btn-default" id="pc-btn-whitelist"><i class="fa fa-shield"></i> Whitelist Router WAN IP</button>
       <button class="btn btn-default" id="pc-btn-health"><i class="fa fa-heartbeat"></i> Check Proxy Health</button>
@@ -39,6 +52,7 @@
       <div class="pc-card">
         <div class="pc-card-label">Account Balance</div>
         <div class="pc-card-value" id="pc-card-balance">-</div>
+        <div id="pc-card-auth" style="margin-top:6px;font-size:12px;"></div>
       </div>
       <div class="pc-card">
         <div class="pc-card-label">Proxies (Healthy / Total)</div>
@@ -56,6 +70,7 @@
 
     {% if curSection == 'proxies' %}
     <h4>Upstream Proxies</h4>
+    <div class="pc-table-wrap">
     <table id="grid-proxies" class="table table-condensed table-hover table-striped" data-editDialog="dialogProxy" data-editAlert="pcProxyAlert">
       <thead>
         <tr>
@@ -80,10 +95,12 @@
         </tr>
       </tfoot>
     </table>
+    </div>
     {% endif %}
 
     {% if curSection == 'routing' %}
     <h4>Source Rules (Interface / CIDR / OPNsense Alias)</h4>
+    <div class="pc-table-wrap">
     <table id="grid-sourcerules" class="table table-condensed table-hover table-striped" data-editDialog="dialogSourceRule">
       <thead>
         <tr>
@@ -101,9 +118,11 @@
         <tr><td></td><td><button data-action="add" type="button" class="btn btn-xs btn-primary"><span class="fa fa-plus"></span> Add Source Rule</button></td></tr>
       </tfoot>
     </table>
+    </div>
 
     <hr/>
     <h4>Routing Profiles (Destination Split Routing)</h4>
+    <div class="pc-table-wrap">
     <table id="grid-routingprofiles" class="table table-condensed table-hover table-striped" data-editDialog="dialogRoutingProfile">
       <thead>
         <tr>
@@ -119,6 +138,7 @@
         <tr><td></td><td><button data-action="add" type="button" class="btn btn-xs btn-primary"><span class="fa fa-plus"></span> Add Profile</button></td></tr>
       </tfoot>
     </table>
+    </div>
 
     <hr/>
     <h4>Custom &amp; Subscribed Routing Lists</h4>
@@ -126,6 +146,7 @@
       <button class="btn btn-xs btn-default" id="pc-btn-sync-lists"><i class="fa fa-refresh"></i> Sync All Lists</button>
       <button class="btn btn-xs btn-info" id="pc-btn-browse-presets"><i class="fa fa-list"></i> Browse Preset Lists</button>
     </div>
+    <div class="pc-table-wrap">
     <table id="grid-routinglists" class="table table-condensed table-hover table-striped" data-editDialog="dialogRoutingList">
       <thead>
         <tr>
@@ -142,6 +163,7 @@
         <tr><td></td><td><button data-action="add" type="button" class="btn btn-xs btn-primary"><span class="fa fa-plus"></span> Add List</button></td></tr>
       </tfoot>
     </table>
+    </div>
     <div id="pc-presets-modal" class="modal fade" tabindex="-1" role="dialog">
       <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
@@ -162,8 +184,9 @@
 
     {% if curSection == 'settings' %}
     {{ partial("layout_partials/base_form", ['fields': generalForm, 'id': 'frm_general']) }}
-    <div class="col-md-12" style="margin-top: 12px;">
+    <div class="pc-toolbar" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(148, 163, 184, 0.2);">
       <button class="btn btn-primary" id="pc-btn-save-general"><i class="fa fa-save"></i> Save Settings</button>
+      <button class="btn btn-success" id="pc-btn-connect-sync"><i class="fa fa-plug"></i> Save, Test &amp; Sync</button>
       <button class="btn btn-default" id="pc-btn-test-auth"><i class="fa fa-key"></i> Test Login &amp; Balance</button>
       <button class="btn btn-default" id="pc-btn-bootstrap"><i class="fa fa-download"></i> Install / Update Xray-core</button>
     </div>
@@ -190,6 +213,84 @@
 $(document).ready(function () {
   function setMsg(txt) { $('#pc-status-msg').text(txt); }
 
+  function extractJwt(raw) {
+    const trimmed = String(raw || '').trim().replace(/^["']+|["']+$/g, '').trim();
+    if (!trimmed) return '';
+    const jwtPat = '[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+';
+    let m = trimmed.match(new RegExp('(?:JWTproduction|JWTstaging|JWTlocal)=(' + jwtPat + ')', 'i'));
+    if (m) return m[1];
+    m = trimmed.match(new RegExp('^(?:Authorization:\\s*)?Bearer\\s+["\']?(' + jwtPat + ')["\']?$', 'i'));
+    if (m) return m[1];
+    if (new RegExp('^' + jwtPat + '$').test(trimmed)) return trimmed;
+    return trimmed;
+  }
+
+  function decodeJwtExp(jwt) {
+    const clean = extractJwt(jwt);
+    const parts = clean.split('.');
+    if (parts.length !== 3) return null;
+    try {
+      let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const obj = JSON.parse(atob(b64));
+      return (obj && typeof obj.exp === 'number') ? obj.exp : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function formatJwtExpiryBadge(exp) {
+    if (!exp) return '';
+    const now = Math.floor(Date.now() / 1000);
+    const diffDays = Math.floor((exp - now) / 86400);
+    const dt = new Date(exp * 1000).toISOString().slice(0, 10);
+    if (exp <= now) {
+      return '<span class="pc-badge pc-badge-err">JWT Expired (' + dt + ')</span>';
+    }
+    if (diffDays <= 3) {
+      return '<span class="pc-badge pc-badge-warn">Session JWT &middot; Expires soon (' + dt + ', ' + Math.max(0, diffDays) + 'd left)</span>';
+    }
+    return '<span class="pc-badge pc-badge-ok">Session JWT &middot; ' + diffDays + 'd left (' + dt + ')</span>';
+  }
+
+  function renderAuthBadge(account, fallbackStatus) {
+    const $el = $('#pc-card-auth');
+    if (!$el.length) return;
+    if (account && account.auth_method === 'api-key') {
+      $el.html('<span class="pc-badge pc-badge-ok">API Key</span>');
+      return;
+    }
+    if (account && account.auth_method === 'session-token') {
+      $el.html(account.session_expires_at ? formatJwtExpiryBadge(account.session_expires_at) : '<span class="pc-badge pc-badge-info">Session JWT</span>');
+      return;
+    }
+    if (fallbackStatus) {
+      if (fallbackStatus.auth_mode === 'session_token' && fallbackStatus.has_session_token) {
+        $el.html(fallbackStatus.session_expires_at ? formatJwtExpiryBadge(fallbackStatus.session_expires_at) : '<span class="pc-badge pc-badge-info">Session JWT</span>');
+      } else if (fallbackStatus.has_api_key) {
+        $el.html('<span class="pc-badge pc-badge-ok">API Key</span>');
+      } else if (fallbackStatus.has_session_token) {
+        $el.html(fallbackStatus.session_expires_at ? formatJwtExpiryBadge(fallbackStatus.session_expires_at) : '<span class="pc-badge pc-badge-info">Session JWT</span>');
+      } else {
+        $el.html('<a href="/ui/proxycheap/index/settings" class="pc-badge pc-badge-warn" style="text-decoration:none;">Not configured &rarr; Set up</a>');
+      }
+    }
+  }
+
+  function refreshToolbarAccountState() {
+    ajaxGet('/api/proxycheap/general/account_status', {}, function (st) {
+      const configured = !!(st && (st.has_api_key || st.has_session_token));
+      const tip = configured ? '' : 'Configure API Key or Session JWT in Account & Settings first';
+      $('#pc-btn-sync, #pc-btn-whitelist').prop('disabled', !configured).attr('title', tip);
+      if ($('#pc-btn-setup-account').length) {
+        $('#pc-btn-setup-account').toggle(!configured);
+      }
+      if ($('#pc-card-auth').length) {
+        renderAuthBadge(st && st.account, st);
+      }
+    });
+  }
+
   function loadOverview() {
     if (!$('#pc-card-daemon').length) return;
     ajaxGet('/api/proxycheap/service/stats', {}, function (data) {
@@ -199,9 +300,20 @@ $(document).ready(function () {
         : '<span class="pc-badge pc-badge-err">Stopped</span>');
       const bal = data.account && data.account.balance != null ? ('$' + Number(data.account.balance).toFixed(2)) : '-';
       $('#pc-card-balance').text(bal);
-      $('#pc-card-proxies').text((data.proxy_healthy || 0) + ' / ' + (data.proxy_total || 0));
+      const total = data.proxy_total || 0;
+      $('#pc-card-proxies').text((data.proxy_healthy || 0) + ' / ' + total);
+      $('#pc-btn-health').prop('disabled', total === 0).attr('title', total === 0 ? 'No upstream proxies configured yet' : '');
+      if (data.account && data.account.auth_method) {
+        renderAuthBadge(data.account, null);
+      } else {
+        ajaxGet('/api/proxycheap/general/account_status', {}, function (st) {
+          renderAuthBadge(st && st.account, st);
+        });
+      }
     });
   }
+
+  refreshToolbarAccountState();
 
   function loadDiagnostics() {
     if (!$('#pc-pf-rules').length) return;
@@ -240,7 +352,7 @@ $(document).ready(function () {
 
   $('#pc-btn-sync-stealthtunnels').click(function () {
     setMsg('Syncing to os-stealth-tunnels Exit Nodes...');
-    ajaxCall('/api/proxycheap/general/sync_self_service_vpn', {}, function (d) {
+    ajaxCall('/api/proxycheap/general/sync_stealth_tunnels', {}, function (d) {
       setMsg(d && d.ok ? ('Synced to Stealth Tunnels (+' + d.added + '/~' + d.updated + ')') : ('Sync failed: ' + (d && d.message || 'error')));
     });
   });
@@ -255,9 +367,67 @@ $(document).ready(function () {
   });
 
   if ($('#frm_general').length) {
+    function updateJwtPreview() {
+      const $tok = $('#general\\.session_token');
+      const $prev = $('#pc-jwt-preview');
+      if (!$tok.length || !$prev.length) return;
+      const raw = $tok.val() || '';
+      const clean = extractJwt(raw);
+      if (raw && clean && clean !== raw) {
+        $tok.val(clean);
+      }
+      if (!clean) {
+        $prev.html('');
+        return;
+      }
+      const exp = decodeJwtExp(clean);
+      if (!exp) {
+        $prev.html('<span class="pc-badge pc-badge-warn">Not a recognizable JWT (will send as Bearer)</span>');
+        return;
+      }
+      $prev.html(formatJwtExpiryBadge(exp));
+    }
+
+    function updateAuthModeUI() {
+      const mode = $('#general\\.auth_mode').val() || 'api_key';
+      const isSession = (mode === 'session_token');
+      $('#general\\.api_key').closest('tr').toggle(!isSession);
+      $('#general\\.api_secret').closest('tr').toggle(!isSession);
+      $('#general\\.session_token').closest('tr').toggle(isSession);
+      let $guide = $('#pc-auth-guide');
+      if (!$guide.length) {
+        $guide = $('<tr id="pc-auth-guide"><td colspan="3" style="padding:6px 12px;"></td></tr>');
+        $('#general\\.auth_mode').closest('tr').after($guide);
+      }
+      const $td = $guide.find('td');
+      if (isSession) {
+        $td.html('<div class="alert alert-info" style="margin:0;padding:8px 12px;font-size:12px;">'
+          + '<strong>Session JWT login (same cookie as the Chrome extension):</strong> '
+          + '1) Sign in at <a href="https://app.proxy-cheap.com" target="_blank" rel="noopener">app.proxy-cheap.com</a>. '
+          + '2) Open DevTools &rarr; Application &rarr; Cookies &rarr; copy <code>JWTproduction</code> (or paste a full <code>Cookie:</code> / <code>Authorization: Bearer</code> header below; it will be extracted automatically).'
+          + '</div>');
+        updateJwtPreview();
+      } else {
+        $td.html('<div class="alert alert-success" style="margin:0;padding:8px 12px;font-size:12px;">'
+          + '<strong>Recommended for routers:</strong> Create a permanent API Key + Secret at '
+          + '<a href="https://app.proxy-cheap.com/api-keys" target="_blank" rel="noopener">https://app.proxy-cheap.com/api-keys</a> '
+          + '(does not expire like browser session cookies).'
+          + '</div>');
+      }
+    }
+
     mapDataToFormUI({'frm_general': '/api/proxycheap/general/get'}).done(function () {
       formatTokenizersUI();
       $('.selectpicker').selectpicker('refresh');
+      if ($('#general\\.session_token').length && !$('#pc-jwt-preview').length) {
+        $('#general\\.session_token').after('<div id="pc-jwt-preview" style="margin-top:5px;"></div>');
+      }
+      $('#general\\.auth_mode').off('change.pcauth').on('change.pcauth', updateAuthModeUI);
+      $('#general\\.session_token').off('change.pcjwt blur.pcjwt paste.pcjwt')
+        .on('change.pcjwt blur.pcjwt', updateJwtPreview)
+        .on('paste.pcjwt', function () { setTimeout(updateJwtPreview, 0); });
+      updateAuthModeUI();
+      updateJwtPreview();
       // Add clickable interface chips next to capture_interfaces
       ajaxGet('/api/proxycheap/general/interfaces', {}, function (d) {
         const $inp = $('#general\\.capture_interfaces');
@@ -275,8 +445,41 @@ $(document).ready(function () {
       });
     });
     $('#pc-btn-save-general').click(function () {
+      if ($('#general\\.session_token').length) {
+        $('#general\\.session_token').val(extractJwt($('#general\\.session_token').val()));
+        updateJwtPreview();
+      }
       saveFormToEndpoint('/api/proxycheap/general/set', 'frm_general', function () {
         setMsg('Settings saved.');
+        refreshToolbarAccountState();
+      });
+    });
+    $('#pc-btn-connect-sync').click(function () {
+      if ($('#general\\.session_token').length) {
+        $('#general\\.session_token').val(extractJwt($('#general\\.session_token').val()));
+        updateJwtPreview();
+      }
+      setMsg('Saving credentials...');
+      saveFormToEndpoint('/api/proxycheap/general/set', 'frm_general', function () {
+        refreshToolbarAccountState();
+        setMsg('Testing login...');
+        ajaxCall('/api/proxycheap/general/test_auth', {}, function (d) {
+          if (!d || !d.ok) {
+            setMsg('Auth failed: ' + (d && d.error || 'invalid credentials'));
+            return;
+          }
+          const bal = d.balance != null ? ('$' + Number(d.balance).toFixed(2)) : '?';
+          setMsg('Auth OK (' + d.auth_method + ', balance ' + bal + '). Syncing proxies...');
+          ajaxCall('/api/proxycheap/general/sync_account', {}, function (s) {
+            if (s && s.ok) {
+              const cnt = (s.proxy_count != null) ? s.proxy_count : '?';
+              setMsg('Connected (' + d.auth_method + '), balance ' + bal + ', synced ' + cnt + ' proxies.');
+              loadOverview();
+            } else {
+              setMsg('Auth OK (' + bal + '), but sync failed: ' + (s && s.error || 'unknown'));
+            }
+          });
+        });
       });
     });
     $('#pc-btn-test-auth').click(function () {
@@ -477,10 +680,10 @@ $(document).ready(function () {
     }
     function addRow(r) {
       const $row = $('<div class="pc-rule-row"></div>');
-      const $l = $('<input type="text" class="form-control pc-r-list" placeholder="ai/openai or manual" style="width:32%;" />').val(r.list || '');
-      const $e = $('<input type="text" class="form-control pc-r-entries" placeholder="example.com, 1.2.3.4" style="width:24%;" />').val(Array.isArray(r.entries) ? r.entries.join(', ') : '');
-      const $a = $('<select class="form-control pc-r-action" style="width:18%;"><option value="proxy">Proxy</option><option value="direct">Direct</option><option value="block">Block</option></select>').val(r.action || 'proxy');
-      const $p = $('<select class="form-control pc-r-proxy" style="width:20%;"></select>');
+      const $l = $('<input type="text" class="form-control pc-r-list" placeholder="ai/openai or manual" />').val(r.list || '');
+      const $e = $('<input type="text" class="form-control pc-r-entries" placeholder="example.com, 1.2.3.4" />').val(Array.isArray(r.entries) ? r.entries.join(', ') : '');
+      const $a = $('<select class="form-control pc-r-action"><option value="proxy">Proxy</option><option value="direct">Direct</option><option value="block">Block</option></select>').val(r.action || 'proxy');
+      const $p = $('<select class="form-control pc-r-proxy"></select>');
       PC_PROXY_OPTIONS.forEach(function (o) { $p.append($('<option></option>').val(o.uuid).text(o.name)); });
       $p.val(r.proxy || r.exit_node || '');
       const $del = $('<button type="button" class="btn btn-xs btn-danger"><i class="fa fa-times"></i></button>').click(function () { $row.remove(); syncToJson(); });

@@ -392,19 +392,71 @@ pub enum Credentials {
     Bearer(String),
 }
 
+/// Normalize a pasted session token: strip surrounding quotes and extract a
+/// 3-segment base64url JWT from Cookie headers, `JWTproduction=...`, or
+/// `Authorization: Bearer ...` / `Bearer ...` strings.
+pub fn normalize_session_token(raw: &str) -> String {
+    let trimmed = raw.trim().trim_matches(|c| c == '"' || c == '\'').trim();
+    if trimmed.is_empty() {
+        return String::new();
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    for key in ["jwtproduction=", "jwtstaging=", "jwtlocal="] {
+        if let Some(pos) = lower.find(key) {
+            let val = &trimmed[pos + key.len()..];
+            let end = val.find(|c: char| c == ';' || c.is_whitespace() || c == '"' || c == '\'').unwrap_or(val.len());
+            let candidate = val[..end].trim();
+            if is_jwt_shape(candidate) {
+                return candidate.to_string();
+            }
+        }
+    }
+    let stripped = if let Some(rest) = lower.strip_prefix("authorization:") {
+        trimmed[trimmed.len() - rest.len()..].trim()
+    } else {
+        trimmed
+    };
+    let stripped_lower = stripped.to_ascii_lowercase();
+    let candidate = if let Some(rest) = stripped_lower.strip_prefix("bearer ") {
+        stripped[stripped.len() - rest.len()..].trim().trim_matches(|c| c == '"' || c == '\'')
+    } else {
+        stripped
+    };
+    if is_jwt_shape(candidate) {
+        return candidate.to_string();
+    }
+    trimmed.to_string()
+}
+
+fn is_jwt_shape(s: &str) -> bool {
+    let mut parts = s.split('.');
+    let (Some(a), Some(b), Some(c), None) = (parts.next(), parts.next(), parts.next(), parts.next()) else {
+        return false;
+    };
+    !a.is_empty()
+        && !b.is_empty()
+        && !c.is_empty()
+        && [a, b, c]
+            .iter()
+            .all(|p| p.bytes().all(|ch| ch.is_ascii_alphanumeric() || ch == b'-' || ch == b'_'))
+}
+
 impl Credentials {
     pub fn from_general(g: &crate::config::GeneralConfig) -> Result<Self, String> {
         let key = g.api_key.trim();
         let secret = g.api_secret.trim();
+        let tok = normalize_session_token(&g.session_token);
+        if g.auth_mode.trim().eq_ignore_ascii_case("session_token") && !tok.is_empty() {
+            return Ok(Self::Bearer(tok));
+        }
         if !key.is_empty() && !secret.is_empty() {
             return Ok(Self::ApiKey {
                 key: key.to_string(),
                 secret: secret.to_string(),
             });
         }
-        let tok = g.session_token.trim();
         if !tok.is_empty() {
-            return Ok(Self::Bearer(tok.to_string()));
+            return Ok(Self::Bearer(tok));
         }
         Err("Missing Proxy-Cheap credentials: configure API Key + Secret or a Dashboard Session JWT.".into())
     }
@@ -790,6 +842,34 @@ mod tests {
         g.api_key = "k".into();
         g.api_secret = "s".into();
         assert_eq!(Credentials::from_general(&g).unwrap().method(), "api-key");
+    }
+
+    #[test]
+    fn normalizes_session_token_variants() {
+        let jwt = "eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjE4OTM0NTYwMDB9.sig_123-abc";
+        assert_eq!(normalize_session_token(jwt), jwt);
+        assert_eq!(normalize_session_token(&format!("  \"{jwt}\"  ")), jwt);
+        assert_eq!(normalize_session_token(&format!("Bearer {jwt}")), jwt);
+        assert_eq!(normalize_session_token(&format!("Authorization: Bearer {jwt}")), jwt);
+        assert_eq!(normalize_session_token(&format!("JWTproduction={jwt}")), jwt);
+        assert_eq!(
+            normalize_session_token(&format!("Cookie: foo=1; JWTproduction={jwt}; bar=2")),
+            jwt
+        );
+    }
+
+    #[test]
+    fn respects_session_token_auth_mode_when_both_configured() {
+        let mut g = crate::config::GeneralConfig::default();
+        g.auth_mode = "session_token".into();
+        g.api_key = "k".into();
+        g.api_secret = "s".into();
+        g.session_token = "Bearer eyJ.eyJleHAiOjF9.sig".into();
+        assert_eq!(Credentials::from_general(&g).unwrap().method(), "session-token");
+        assert!(matches!(
+            Credentials::from_general(&g).unwrap(),
+            Credentials::Bearer(t) if t == "eyJ.eyJleHAiOjF9.sig"
+        ));
     }
 
     #[test]

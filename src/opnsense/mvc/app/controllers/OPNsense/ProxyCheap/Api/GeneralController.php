@@ -68,7 +68,7 @@ class GeneralController extends ApiMutableModelControllerBase
         $backend = new Backend();
         $raw = trim((string)$backend->configdRun('proxycheap testauth'));
         $decoded = json_decode($raw, true);
-        return is_array($decoded) ? $decoded : ['ok' => false, 'raw' => $raw];
+        return is_array($decoded) ? $decoded : ['ok' => false, 'error' => $raw !== '' ? $raw : 'No output from daemon (check Account & Settings)', 'raw' => $raw];
     }
 
     public function syncAccountAction()
@@ -79,7 +79,7 @@ class GeneralController extends ApiMutableModelControllerBase
         $backend = new Backend();
         $raw = trim((string)$backend->configdRun('proxycheap syncaccount'));
         $decoded = json_decode($raw, true);
-        return is_array($decoded) ? $decoded : ['ok' => false, 'raw' => $raw];
+        return is_array($decoded) ? $decoded : ['ok' => false, 'error' => $raw !== '' ? $raw : 'No output from daemon (check Account & Settings)', 'raw' => $raw];
     }
 
     public function whitelistWanAction()
@@ -94,7 +94,7 @@ class GeneralController extends ApiMutableModelControllerBase
         $backend = new Backend();
         $raw = trim((string)$backend->configdpRun('proxycheap whitelistwan', [$uuid]));
         $decoded = json_decode($raw, true);
-        return is_array($decoded) ? $decoded : ['ok' => false, 'raw' => $raw];
+        return is_array($decoded) ? $decoded : ['ok' => false, 'error' => $raw !== '' ? $raw : 'No output from daemon (check Account & Settings)', 'raw' => $raw];
     }
 
     public function syncStealthTunnelsAction()
@@ -105,15 +105,21 @@ class GeneralController extends ApiMutableModelControllerBase
         $backend = new Backend();
         $raw = trim((string)$backend->configdRun('proxycheap syncstealthtunnels'));
         $decoded = json_decode($raw, true);
-        return is_array($decoded) ? $decoded : ['ok' => false, 'raw' => $raw];
+        return is_array($decoded) ? $decoded : ['ok' => false, 'error' => $raw !== '' ? $raw : 'No output from daemon (check Account & Settings)', 'raw' => $raw];
     }
 
     public function accountStatusAction()
     {
+        $g = new \OPNsense\ProxyCheap\General();
+        $sessionToken = (string)$g->session_token;
         return [
             'ok' => true,
             'account' => ProxyResolver::loadAccountState(),
             'stealthtunnels_installed' => class_exists('\OPNsense\StealthTunnels\ExitNode'),
+            'auth_mode' => (string)$g->auth_mode,
+            'has_api_key' => trim((string)$g->api_key) !== '' && trim((string)$g->api_secret) !== '',
+            'has_session_token' => trim($sessionToken) !== '',
+            'session_expires_at' => ProxyResolver::jwtExpiry($sessionToken),
         ];
     }
 

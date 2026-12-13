@@ -441,8 +441,8 @@ fn main() {
             println!("{}", serde_json::to_string_pretty(&val).unwrap_or_else(|_| "{}".into()));
         }
         Err(err) => {
-            eprintln!("{}", json!({ "ok": false, "error": err }));
-            exit(1);
+            let payload = json!({ "ok": false, "error": err });
+            println!("{payload}");
         }
     }
 }

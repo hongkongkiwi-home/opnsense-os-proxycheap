@@ -102,4 +102,14 @@ foreach ($widgetMeta->children() as $wid => $entry) {
     }
 }
 
+// 7. Session JWT extraction & expiry decoding
+$samplePayload = rtrim(strtr(base64_encode('{"exp":1893456000,"sub":"u1"}'), '+/', '-_'), '=');
+$sampleJwt = "eyJhbGciOiJIUzI1NiJ9.{$samplePayload}.sig_123-abc";
+assertTrue(ProxyResolver::extractSessionJwt($sampleJwt) === $sampleJwt, 'raw jwt');
+assertTrue(ProxyResolver::extractSessionJwt("Bearer {$sampleJwt}") === $sampleJwt, 'bearer jwt');
+assertTrue(ProxyResolver::extractSessionJwt("Authorization: Bearer {$sampleJwt}") === $sampleJwt, 'auth header jwt');
+assertTrue(ProxyResolver::extractSessionJwt("Cookie: a=1; JWTproduction={$sampleJwt}; b=2") === $sampleJwt, 'cookie header jwt');
+assertTrue(ProxyResolver::jwtExpiry("JWTproduction={$sampleJwt}") === 1893456000, 'jwt exp decoded');
+assertTrue(ProxyResolver::jwtExpiry('not-a-jwt') === null, 'invalid jwt exp null');
+
 echo "OK: all PHP unit tests and XML checks passed.\n";

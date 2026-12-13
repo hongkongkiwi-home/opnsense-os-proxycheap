@@ -200,6 +200,48 @@ class ProxyResolver
         ];
     }
 
+    public static function extractSessionJwt(string $raw): string
+    {
+        $trimmed = trim(trim($raw), "\"'");
+        if ($trimmed === '') {
+            return '';
+        }
+        $jwtPattern = '[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+';
+        if (preg_match('/(?:JWTproduction|JWTstaging|JWTlocal)=(' . $jwtPattern . ')/i', $trimmed, $m)) {
+            return $m[1];
+        }
+        if (preg_match('/^(?:Authorization:\s*)?Bearer\s+["\']?(' . $jwtPattern . ')["\']?$/i', $trimmed, $m)) {
+            return $m[1];
+        }
+        if (preg_match('/^' . $jwtPattern . '$/', $trimmed)) {
+            return $trimmed;
+        }
+        return $trimmed;
+    }
+
+    public static function jwtExpiry(string $token): ?int
+    {
+        $jwt = self::extractSessionJwt($token);
+        $parts = explode('.', $jwt);
+        if (count($parts) !== 3) {
+            return null;
+        }
+        $payloadB64 = strtr($parts[1], '-_', '+/');
+        $pad = strlen($payloadB64) % 4;
+        if ($pad > 0) {
+            $payloadB64 .= str_repeat('=', 4 - $pad);
+        }
+        $raw = base64_decode($payloadB64, true);
+        if ($raw === false) {
+            return null;
+        }
+        $data = json_decode($raw, true);
+        if (!is_array($data) || !isset($data['exp']) || !is_numeric($data['exp'])) {
+            return null;
+        }
+        return (int)$data['exp'];
+    }
+
     public static function mapStealthTunnelsProviderType(string $networkType): string
     {
         $nt = strtoupper($networkType);

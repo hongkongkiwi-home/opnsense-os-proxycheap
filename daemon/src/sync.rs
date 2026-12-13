@@ -1,5 +1,5 @@
 use crate::config::PluginConfig;
-use crate::proxycheap_api::{jwt_expiry, now_unix, Credentials, Proxy, ProxyCheapClient};
+use crate::proxycheap_api::{jwt_expiry, normalize_session_token, now_unix, Credentials, Proxy, ProxyCheapClient};
 use serde_json::{json, Value};
 use std::process::Command;
 
@@ -33,7 +33,7 @@ pub fn test_auth(cfg: &PluginConfig) -> Result<Value, String> {
     let client = build_client(cfg)?;
     let method = client.method();
     let jwt_exp = if method == "session-token" {
-        jwt_expiry(&cfg.general.session_token)
+        jwt_expiry(&normalize_session_token(&cfg.general.session_token))
     } else {
         None
     };
@@ -62,7 +62,7 @@ pub fn sync_account(cfg: &PluginConfig, invoke_php: bool) -> Result<Value, Strin
     let client = build_client(cfg)?;
     let method = client.method();
     let jwt_exp = if method == "session-token" {
-        jwt_expiry(&cfg.general.session_token)
+        jwt_expiry(&normalize_session_token(&cfg.general.session_token))
     } else {
         None
     };
