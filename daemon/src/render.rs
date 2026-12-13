@@ -707,8 +707,9 @@ pub fn render_pf_anchor(cfg: &PluginConfig) -> String {
     .collect();
 
     for iface in cfg.interfaces.values() {
-        if !iface.ipaddr.is_empty() && is_safe_pf_host_or_cidr(&iface.ipaddr) {
-            table_entries.insert(iface.ipaddr.clone());
+        let ip = iface.ipaddr.trim();
+        if !ip.is_empty() && is_safe_pf_host_or_cidr(ip) && ip.parse::<std::net::IpAddr>().is_ok() {
+            table_entries.insert(ip.to_string());
         }
     }
     for node in cfg.proxies.values() {

@@ -10,6 +10,7 @@ function proxycheap_firewall($fw)
 {
     if (proxycheap_enabled()) {
         $fw->registerAnchor('proxycheap', 'nat');
+        $fw->registerAnchor('proxycheap', 'rdr');
         $fw->registerAnchor('proxycheap', 'fw');
     }
 }

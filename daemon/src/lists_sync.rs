@@ -179,12 +179,24 @@ pub fn parse_feed_entries(raw: &str, parser: &str) -> Vec<String> {
                 if let Some(rest) = t.strip_prefix("- ") {
                     let v = rest.trim().trim_matches('\'').trim_matches('"');
                     let clean = v.strip_prefix("+.").unwrap_or(v);
-                    if let Some((_, rhs)) = clean.split_once(',') {
-                        let first = rhs.split(',').next().unwrap_or("").trim();
-                        if !first.is_empty() && !first.eq_ignore_ascii_case("no-resolve") {
-                            push(first.to_string());
-                            continue;
+                    if let Some((lhs, rhs)) = clean.split_once(',') {
+                        let kind = lhs.trim().to_ascii_uppercase();
+                        if matches!(
+                            kind.as_str(),
+                            "DOMAIN"
+                                | "DOMAIN-SUFFIX"
+                                | "HOST"
+                                | "HOST-SUFFIX"
+                                | "IP-CIDR"
+                                | "IP-CIDR6"
+                                | "IP6-CIDR"
+                        ) {
+                            let first = rhs.split(',').next().unwrap_or("").trim();
+                            if !first.is_empty() && !first.eq_ignore_ascii_case("no-resolve") {
+                                push(first.to_string());
+                            }
                         }
+                        continue;
                     }
                     push(clean.to_string());
                 }

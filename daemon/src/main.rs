@@ -424,7 +424,10 @@ fn main() {
                     last_sync = Instant::now();
                 }
                 if cfg.general.lists_auto_sync_enabled && last_lists.elapsed() >= Duration::from_secs(3600) {
-                    let _ = lists_sync::sync_lists(&cfg, None, false);
+                    let summary = lists_sync::sync_lists(&cfg, None, false);
+                    if summary.get("synced").and_then(|v| v.as_u64()).unwrap_or(0) > 0 {
+                        let _ = cmd_reconfigure(&config_xml);
+                    }
                     last_lists = Instant::now();
                 }
             }
