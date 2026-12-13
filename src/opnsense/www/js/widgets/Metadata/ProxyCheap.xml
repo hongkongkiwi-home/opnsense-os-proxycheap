@@ -1,16 +1,43 @@
 <metadata>
     <proxycheap>
         <filename>ProxyCheap.js</filename>
+        <link>/ui/proxycheap/index</link>
         <endpoints>
             <endpoint>/api/proxycheap/service/stats</endpoint>
         </endpoints>
         <translations>
             <title>Proxy-Cheap</title>
+            <status>Status</status>
+            <xray>Xray</xray>
             <balance>Balance</balance>
             <proxies>Proxies</proxies>
-            <xray>Xray</xray>
+            <transparent>Transparent Proxy</transparent>
+            <local_proxy>Local Proxy</local_proxy>
             <running>Running</running>
             <stopped>Stopped</stopped>
+            <enabled>Enabled</enabled>
+            <disabled>Disabled</disabled>
+            <unavailable>Unavailable</unavailable>
         </translations>
     </proxycheap>
+    <proxycheap_proxies>
+        <filename>ProxyCheapProxies.js</filename>
+        <link>/ui/proxycheap/index/proxies</link>
+        <endpoints>
+            <endpoint>/api/proxycheap/proxy/search</endpoint>
+        </endpoints>
+        <translations>
+            <title>Proxy-Cheap Proxies</title>
+            <proxy>Proxy</proxy>
+            <status>Status</status>
+            <latency>Latency</latency>
+            <exit_ip>Exit IP</exit_ip>
+            <healthy>Healthy</healthy>
+            <congested>Congested</congested>
+            <down>Down</down>
+            <unknown>Unknown</unknown>
+            <no_proxies>No enabled proxies</no_proxies>
+            <unavailable>Unavailable</unavailable>
+        </translations>
+    </proxycheap_proxies>
 </metadata>

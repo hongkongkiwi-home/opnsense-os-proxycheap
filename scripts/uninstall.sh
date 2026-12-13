@@ -32,6 +32,7 @@ rm -f /usr/local/opnsense/version/proxycheap
 rm -f /usr/local/opnsense/service/conf/actions.d/actions_proxycheap.conf
 rm -rf /usr/local/opnsense/service/templates/OPNsense/ProxyCheap
 rm -f /usr/local/opnsense/www/js/widgets/ProxyCheap.js
+rm -f /usr/local/opnsense/www/js/widgets/ProxyCheapProxies.js
 rm -f /usr/local/opnsense/www/js/widgets/Metadata/ProxyCheap.xml
 rm -rf /usr/local/opnsense/mvc/app/models/OPNsense/ProxyCheap
 rm -rf /usr/local/opnsense/mvc/app/controllers/OPNsense/ProxyCheap
