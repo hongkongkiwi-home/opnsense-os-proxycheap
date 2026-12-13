@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="pc-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <linearGradient id="pc-accent" x1="20" y1="18" x2="108" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="55%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#pc-bg)" stroke="url(#pc-accent)" stroke-width="3"/>
+  <!-- Routing branches -->
+  <path d="M28 64H50C58 64 60 40 72 40H94" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 64H94" stroke="#fb923c" stroke-width="5" stroke-linecap="round"/>
+  <path d="M28 64H50C58 64 60 88 72 88H94" stroke="#34d399" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Source router node -->
+  <circle cx="30" cy="64" r="9" fill="#0f172a" stroke="#f97316" stroke-width="4.5"/>
+  <!-- Exit proxy nodes -->
+  <circle cx="96" cy="40" r="8" fill="#0f172a" stroke="#38bdf8" stroke-width="4.5"/>
+  <circle cx="96" cy="64" r="8" fill="#0f172a" stroke="#fb923c" stroke-width="4.5"/>
+  <circle cx="96" cy="88" r="8" fill="#0f172a" stroke="#34d399" stroke-width="4.5"/>
+  <!-- Center hub dot -->
+  <circle cx="52" cy="64" r="4.5" fill="#f8fafc"/>
+</svg>
