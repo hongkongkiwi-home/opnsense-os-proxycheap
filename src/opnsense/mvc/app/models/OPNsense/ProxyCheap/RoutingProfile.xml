@@ -1,0 +1,38 @@
+<model>
+    <mount>//OPNsense/ProxyCheap/routingprofiles</mount>
+    <description>Reusable destination policy routing profiles</description>
+    <version>1.0.0</version>
+    <items>
+        <profiles>
+            <profile type="ArrayField">
+                <enabled type="BooleanField">
+                    <Default>1</Default>
+                    <Required>Y</Required>
+                </enabled>
+                <name type="TextField">
+                    <Required>Y</Required>
+                </name>
+                <description type="TextField">
+                    <Required>N</Required>
+                </description>
+                <rules_json type="TextField">
+                    <Required>N</Required>
+                </rules_json>
+                <default_action type="OptionField">
+                    <Default>use_default</Default>
+                    <Required>Y</Required>
+                    <OptionValues>
+                        <use_default>Use Connection Default / WAN</use_default>
+                        <direct>Direct via Router WAN</direct>
+                        <proxy>Specific Proxy</proxy>
+                        <block>Block Unmatched Traffic</block>
+                    </OptionValues>
+                </default_action>
+                <default_proxy_uuid type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </default_proxy_uuid>
+            </profile>
+        </profiles>
+    </items>
+</model>

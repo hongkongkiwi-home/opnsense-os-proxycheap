@@ -1,0 +1,22 @@
+<form>
+    <field><id>proxy.enabled</id><label>Enabled</label><type>checkbox</type></field>
+    <field><id>proxy.name</id><label>Name</label><type>text</type></field>
+    <field><id>proxy.tag</id><label>Tag</label><type>text</type></field>
+    <field><id>proxy.source</id><label>Source</label><type>dropdown</type></field>
+    <field><id>proxy.country_code</id><label>Country Code</label><type>text</type></field>
+    <field><id>proxy.protocol</id><label>Protocol</label><type>dropdown</type></field>
+    <field><id>proxy.host</id><label>Host / Connect IP</label><type>text</type></field>
+    <field><id>proxy.port</id><label>Port</label><type>text</type></field>
+    <field><id>proxy.auth_type</id><label>Auth Type</label><type>dropdown</type></field>
+    <field><id>proxy.username</id><label>Username</label><type>text</type></field>
+    <field><id>proxy.password</id><label>Password</label><type>password</type></field>
+    <field><id>proxy.ip_family</id><label>IP Family</label><type>dropdown</type></field>
+    <field><id>proxy.udp_enabled</id><label>UDP Enabled</label><type>checkbox</type></field>
+    <field><id>proxy.max_connections</id><label>Max PF Connections (0=unlimited)</label><type>text</type></field>
+    <field><id>proxy.overload_action</id><label>Overload Action</label><type>dropdown</type></field>
+    <field><id>proxy.fallback_proxy_uuid</id><label>Fallback Proxy UUID</label><type>text</type></field>
+    <field><id>proxy.local_dedicated_port</id><label>Dedicated Local SOCKS5 Port (0=off)</label><type>text</type></field>
+    <field><id>proxy.priority</id><label>Priority</label><type>text</type></field>
+    <field><id>proxy.health_check_url</id><label>Health Check URL</label><type>text</type></field>
+    <field><id>proxy.notes</id><label>Notes</label><type>text</type></field>
+</form>

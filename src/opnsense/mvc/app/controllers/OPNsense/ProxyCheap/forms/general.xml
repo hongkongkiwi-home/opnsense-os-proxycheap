@@ -1,0 +1,181 @@
+<form>
+    <field>
+        <id>general.enabled</id>
+        <label>Enable Proxy-Cheap</label>
+        <type>checkbox</type>
+        <help>Enable the Proxy-Cheap daemon, local proxy listeners, and/or transparent routing.</help>
+    </field>
+    <field>
+        <id>general.auth_mode</id>
+        <label>Auth Mode</label>
+        <type>dropdown</type>
+        <help>API Key + Secret is recommended for headless routers. Session JWT matches Proxy-Cheap's browser extension (JWTproduction cookie, ~30d lifetime).</help>
+    </field>
+    <field>
+        <id>general.api_key</id>
+        <label>API Key</label>
+        <type>text</type>
+        <help>Generate at https://app.proxy-cheap.com/api-keys</help>
+    </field>
+    <field>
+        <id>general.api_secret</id>
+        <label>API Secret</label>
+        <type>password</type>
+    </field>
+    <field>
+        <id>general.session_token</id>
+        <label>Session JWT (optional)</label>
+        <type>password</type>
+        <help>Paste JWTproduction cookie (or capture on your workstation via proxy-cheap-mcp: `proxy-cheap login`). API Key + Secret takes precedence when set.</help>
+    </field>
+    <field>
+        <id>general.api_base_url</id>
+        <label>API Base URL</label>
+        <type>text</type>
+        <advanced>true</advanced>
+    </field>
+    <field>
+        <id>general.auto_sync_interval_mins</id>
+        <label>Auto-Sync Interval (minutes)</label>
+        <type>text</type>
+        <help>0 disables background account sync.</help>
+    </field>
+    <field>
+        <id>general.auto_whitelist_wan</id>
+        <label>Auto-Whitelist Router WAN IP</label>
+        <type>checkbox</type>
+        <help>Automatically add the router's public IPv4 to IP-whitelisted Proxy-Cheap proxies during sync.</help>
+    </field>
+    <field>
+        <id>general.sync_to_selfservicevpn</id>
+        <label>Sync to Self-Service VPN Exit Nodes</label>
+        <type>checkbox</type>
+        <help>When os-selfservicevpn is installed, automatically upsert synced Proxy-Cheap proxies into Exit Nodes (tag prefix pc-).</help>
+    </field>
+    <field>
+        <id>general.default_proxy_uuid</id>
+        <label>Connection Default Proxy UUID</label>
+        <type>text</type>
+        <help>Leave empty to use Direct WAN as default. Use "Set as Default" in Upstream Proxies to populate.</help>
+    </field>
+    <field>
+        <id>general.default_fallback_proxy_uuid</id>
+        <label>Default Fallback Proxy UUID</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>general.default_routing_profile_uuid</id>
+        <label>Global Routing Profile UUID</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>general.failover_policy</id>
+        <label>Failover / Kill-Switch Policy</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>general.transparent_enabled</id>
+        <label>Enable Transparent PF Redirect</label>
+        <type>checkbox</type>
+        <help>When enabled, captures TCP traffic from selected LAN/VLAN interfaces via PF rdr into dedicated Xray-core dokodemo-door. Turn OFF for explicit local proxy or os-selfservicevpn sync only.</help>
+    </field>
+    <field>
+        <id>general.capture_interfaces</id>
+        <label>Capture Interfaces (CSV)</label>
+        <type>text</type>
+        <help>Logical OPNsense interface keys separated by commas (e.g. lan,opt1). Self-Service VPN awg* interfaces are automatically excluded.</help>
+    </field>
+    <field>
+        <id>general.tproxy_port</id>
+        <label>Transparent Redirect Port</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Default 12346 (isolated from os-selfservicevpn's 12345).</help>
+    </field>
+    <field>
+        <id>general.local_proxy_enabled</id>
+        <label>Enable Local SOCKS5/HTTP Proxy</label>
+        <type>checkbox</type>
+    </field>
+    <field>
+        <id>general.local_proxy_bind</id>
+        <label>Local Proxy Bind Address</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>general.local_socks_port</id>
+        <label>Local SOCKS5 Port</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>general.local_http_port</id>
+        <label>Local HTTP Port</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>general.local_proxy_auth_enabled</id>
+        <label>Require Local Proxy Auth</label>
+        <type>checkbox</type>
+    </field>
+    <field>
+        <id>general.local_proxy_username</id>
+        <label>Local Proxy Username</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>general.local_proxy_password</id>
+        <label>Local Proxy Password</label>
+        <type>password</type>
+    </field>
+    <field>
+        <id>general.block_quic_udp443</id>
+        <label>Block External QUIC (UDP/443)</label>
+        <type>checkbox</type>
+        <help>Forces browsers to fall back to TCP/443 TLS so domain/SNI split routing works reliably.</help>
+    </field>
+    <field>
+        <id>general.dns_bypass_local</id>
+        <label>Allow Local Router DNS (UDP/TCP 53)</label>
+        <type>checkbox</type>
+    </field>
+    <field>
+        <id>general.ipv6_enabled</id>
+        <label>Enable IPv6 Transparent Redirect</label>
+        <type>checkbox</type>
+    </field>
+    <field>
+        <id>general.ipv6_egress_mode</id>
+        <label>Direct IPv6 Egress Mode</label>
+        <type>dropdown</type>
+    </field>
+    <field>
+        <id>general.healthcheck_enabled</id>
+        <label>Enable Periodic Healthchecks</label>
+        <type>checkbox</type>
+    </field>
+    <field>
+        <id>general.healthcheck_interval</id>
+        <label>Healthcheck Interval (seconds)</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>general.xray_binary</id>
+        <label>Xray Binary Path</label>
+        <type>text</type>
+        <advanced>true</advanced>
+    </field>
+    <field>
+        <id>general.xray_config_path</id>
+        <label>Xray Config Path</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Isolated from os-selfservicevpn (/usr/local/etc/xray/config.json).</help>
+    </field>
+    <field>
+        <id>general.xray_api_port</id>
+        <label>Xray API Port</label>
+        <type>text</type>
+        <advanced>true</advanced>
+        <help>Default 10086 (isolated from os-selfservicevpn's 10085).</help>
+    </field>
+</form>

@@ -1,0 +1,174 @@
+<model>
+    <mount>//OPNsense/ProxyCheap/proxies</mount>
+    <description>Proxy-Cheap and Manual Upstream Proxies</description>
+    <version>1.0.0</version>
+    <items>
+        <proxies>
+            <proxy type="ArrayField">
+                <enabled type="BooleanField">
+                    <Default>1</Default>
+                    <Required>Y</Required>
+                </enabled>
+                <source type="OptionField">
+                    <Default>proxycheap</Default>
+                    <Required>Y</Required>
+                    <OptionValues>
+                        <proxycheap>Proxy-Cheap Synced</proxycheap>
+                        <manual>Manual Upstream</manual>
+                    </OptionValues>
+                </source>
+                <proxycheap_id type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </proxycheap_id>
+                <name type="TextField">
+                    <Required>Y</Required>
+                </name>
+                <tag type="TextField">
+                    <Required>Y</Required>
+                    <mask>/^[a-z0-9\-]{2,32}$/</mask>
+                </tag>
+                <network_type type="TextField">
+                    <Default>RESIDENTIAL_STATIC</Default>
+                    <Required>N</Required>
+                </network_type>
+                <country_code type="TextField">
+                    <Default>US</Default>
+                    <Required>N</Required>
+                </country_code>
+                <isp_name type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </isp_name>
+                <protocol type="OptionField">
+                    <Default>socks5</Default>
+                    <Required>Y</Required>
+                    <OptionValues>
+                        <socks5>SOCKS5</socks5>
+                        <http>HTTP / HTTPS CONNECT</http>
+                    </OptionValues>
+                </protocol>
+                <host type="TextField">
+                    <Required>Y</Required>
+                </host>
+                <public_ip type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </public_ip>
+                <port type="PortField">
+                    <Default>1080</Default>
+                    <Required>Y</Required>
+                </port>
+                <http_port type="IntegerField">
+                    <Default>0</Default>
+                    <MinimumValue>0</MinimumValue>
+                    <MaximumValue>65535</MaximumValue>
+                    <Required>N</Required>
+                </http_port>
+                <socks5_port type="IntegerField">
+                    <Default>0</Default>
+                    <MinimumValue>0</MinimumValue>
+                    <MaximumValue>65535</MaximumValue>
+                    <Required>N</Required>
+                </socks5_port>
+                <auth_type type="OptionField">
+                    <Default>USERNAME_PASSWORD</Default>
+                    <Required>Y</Required>
+                    <OptionValues>
+                        <USERNAME_PASSWORD>Username / Password</USERNAME_PASSWORD>
+                        <IP_WHITELIST>IP Whitelist</IP_WHITELIST>
+                    </OptionValues>
+                </auth_type>
+                <username type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </username>
+                <password type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </password>
+                <whitelisted_ips type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </whitelisted_ips>
+                <ip_family type="OptionField">
+                    <Default>ipv4_only</Default>
+                    <Required>Y</Required>
+                    <OptionValues>
+                        <ipv4_only>IPv4 Only</ipv4_only>
+                        <ipv6_only>IPv6 Only</ipv6_only>
+                        <dual_stack>Dual-Stack (IPv4 + IPv6)</dual_stack>
+                    </OptionValues>
+                </ip_family>
+                <udp_enabled type="BooleanField">
+                    <Default>1</Default>
+                    <Required>Y</Required>
+                </udp_enabled>
+                <max_connections type="IntegerField">
+                    <Default>0</Default>
+                    <MinimumValue>0</MinimumValue>
+                    <MaximumValue>1000000</MaximumValue>
+                    <Required>Y</Required>
+                </max_connections>
+                <max_bandwidth_mbps type="IntegerField">
+                    <Default>0</Default>
+                    <MinimumValue>0</MinimumValue>
+                    <MaximumValue>100000</MaximumValue>
+                    <Required>Y</Required>
+                </max_bandwidth_mbps>
+                <overload_action type="OptionField">
+                    <Default>failover_next</Default>
+                    <Required>Y</Required>
+                    <OptionValues>
+                        <failover_next>Spillover to Fallback Proxy</failover_next>
+                        <throttle_only>Keep Primary (No Spillover)</throttle_only>
+                    </OptionValues>
+                </overload_action>
+                <fallback_proxy_uuid type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </fallback_proxy_uuid>
+                <priority type="IntegerField">
+                    <Default>100</Default>
+                    <MinimumValue>1</MinimumValue>
+                    <MaximumValue>999</MaximumValue>
+                    <Required>Y</Required>
+                </priority>
+                <health_check_url type="TextField">
+                    <Default>https://1.1.1.1/cdn-cgi/trace</Default>
+                    <Required>N</Required>
+                </health_check_url>
+                <expires_at type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </expires_at>
+                <bandwidth_total type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </bandwidth_total>
+                <bandwidth_used type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </bandwidth_used>
+                <status type="TextField">
+                    <Default>ACTIVE</Default>
+                    <Required>N</Required>
+                </status>
+                <auto_extend_enabled type="BooleanField">
+                    <Default>0</Default>
+                    <Required>N</Required>
+                </auto_extend_enabled>
+                <local_dedicated_port type="IntegerField">
+                    <Default>0</Default>
+                    <MinimumValue>0</MinimumValue>
+                    <MaximumValue>65535</MaximumValue>
+                    <Required>N</Required>
+                </local_dedicated_port>
+                <notes type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </notes>
+            </proxy>
+        </proxies>
+    </items>
+</model>

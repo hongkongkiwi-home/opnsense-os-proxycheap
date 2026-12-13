@@ -1,0 +1,55 @@
+name: Build FreeBSD Daemon & Test Plugin
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  test-php-and-rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax & unit tests
+        run: |
+          find src -name '*.php' -print0 | xargs -0 -n1 php -l
+          php tests/php_unit_test.php
+      - name: Rust unit tests
+        working-directory: daemon
+        run: cargo test
+
+  build-freebsd-amd64:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build FreeBSD amd64 binary & .pkg
+        uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          prepare: pkg install -y rust
+          run: |
+            cd daemon
+            cargo build --release
+            mkdir -p ../dist
+            cp target/release/proxycheap-daemon ../dist/proxycheap-daemon-freebsd-amd64
+            chmod 0755 ../dist/proxycheap-daemon-freebsd-amd64
+            cd ..
+            sh ./scripts/build-pkg.sh
+            ls -lh dist/
+      - name: Upload FreeBSD binary & package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: proxycheap-freebsd-amd64
+          path: |
+            dist/proxycheap-daemon-freebsd-amd64
+            dist/*.pkg
+      - name: Publish GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/proxycheap-daemon-freebsd-amd64
+            dist/*.pkg

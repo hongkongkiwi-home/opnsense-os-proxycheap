@@ -1,0 +1,20 @@
+[package]
+name = "proxycheap-daemon"
+version = "1.0.0"
+edition = "2021"
+description = "Lightweight pure-Rust daemon for OPNsense Proxy-Cheap account sync & policy routing (PF + Xray-core)"
+license = "BSD-2-Clause"
+
+[dependencies]
+base64 = "0.22"
+flate2 = "1.0"
+quick-xml = { version = "0.37", features = ["serialize"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

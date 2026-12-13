@@ -1,0 +1,59 @@
+#!/bin/sh
+# PROVIDE: proxycheap
+# REQUIRE: LOGIN NETWORKING configd
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+
+name="proxycheap"
+rcvar="proxycheap_enable"
+load_rc_config "$name"
+
+: ${proxycheap_enable:="NO"}
+
+pidfile="/var/run/proxycheap-daemon.pid"
+xray_pidfile="/var/run/proxycheap-xray.pid"
+procname="/usr/local/bin/proxycheap-daemon"
+command="/usr/sbin/daemon"
+command_args="-f -p ${pidfile} -T ${name} ${procname} serve"
+start_precmd="proxycheap_prestart"
+stop_cmd="proxycheap_stop"
+status_cmd="proxycheap_status"
+
+proxycheap_prestart() {
+    if [ ! -x "${procname}" ]; then
+        warn "${procname} not found or not executable"
+        return 1
+    fi
+    if [ "${PROXYCHEAP_SKIP_RECONFIGURE:-0}" != "1" ]; then
+        "${procname}" reconfigure >/dev/null 2>&1 || true
+    fi
+}
+
+proxycheap_stop() {
+    for pf in "${pidfile}" "${xray_pidfile}"; do
+        if [ -f "${pf}" ]; then
+            PID=$(cat "${pf}" 2>/dev/null || true)
+            if [ -n "${PID}" ] && kill -0 "${PID}" 2>/dev/null; then
+                kill -TERM "${PID}" 2>/dev/null || true
+                wait_for_pids "${PID}" 2>/dev/null || true
+            fi
+            rm -f "${pf}"
+        fi
+    done
+    pfctl -a proxycheap -F all >/dev/null 2>&1 || true
+}
+
+proxycheap_status() {
+    if [ -f "${pidfile}" ]; then
+        PID=$(cat "${pidfile}" 2>/dev/null || true)
+        if [ -n "${PID}" ] && kill -0 "${PID}" 2>/dev/null; then
+            echo "${name} is running as pid ${PID}."
+            return 0
+        fi
+    fi
+    echo "${name} is not running."
+    return 1
+}
+
+run_rc_command "$1"

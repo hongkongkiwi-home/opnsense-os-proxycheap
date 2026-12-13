@@ -1,0 +1,54 @@
+<model>
+    <mount>//OPNsense/ProxyCheap/sourcerules</mount>
+    <description>Source-based routing rules (interface, CIDR, OPNsense alias)</description>
+    <version>1.0.0</version>
+    <items>
+        <rules>
+            <rule type="ArrayField">
+                <enabled type="BooleanField">
+                    <Default>1</Default>
+                    <Required>Y</Required>
+                </enabled>
+                <priority type="IntegerField">
+                    <Default>100</Default>
+                    <MinimumValue>1</MinimumValue>
+                    <MaximumValue>9999</MaximumValue>
+                    <Required>Y</Required>
+                </priority>
+                <name type="TextField">
+                    <Required>Y</Required>
+                </name>
+                <match_type type="OptionField">
+                    <Default>cidr</Default>
+                    <Required>Y</Required>
+                    <OptionValues>
+                        <interface>OPNsense Interface</interface>
+                        <cidr>IP / CIDR Subnet</cidr>
+                        <alias>OPNsense Firewall Alias</alias>
+                    </OptionValues>
+                </match_type>
+                <source_value type="TextField">
+                    <Required>Y</Required>
+                </source_value>
+                <action type="OptionField">
+                    <Default>proxy</Default>
+                    <Required>Y</Required>
+                    <OptionValues>
+                        <proxy>Route via Specific Proxy</proxy>
+                        <profile>Apply Routing Profile</profile>
+                        <direct>Bypass (Direct WAN)</direct>
+                        <block>Block Traffic</block>
+                    </OptionValues>
+                </action>
+                <target_proxy_uuid type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </target_proxy_uuid>
+                <routing_profile_uuid type="TextField">
+                    <Default></Default>
+                    <Required>N</Required>
+                </routing_profile_uuid>
+            </rule>
+        </rules>
+    </items>
+</model>

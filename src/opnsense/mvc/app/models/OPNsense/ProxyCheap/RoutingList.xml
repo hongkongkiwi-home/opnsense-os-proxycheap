@@ -1,0 +1,62 @@
+<model>
+    <mount>//OPNsense/ProxyCheap/routinglists</mount>
+    <description>Custom and subscribed routing lists</description>
+    <version>1.0.0</version>
+    <items>
+        <lists>
+            <list type="ArrayField">
+                <enabled type="BooleanField">
+                    <Default>1</Default>
+                    <Required>Y</Required>
+                </enabled>
+                <name type="TextField">
+                    <Required>Y</Required>
+                </name>
+                <tag type="TextField">
+                    <Required>Y</Required>
+                    <mask>/^[a-z0-9][a-z0-9-]{0,47}$/</mask>
+                </tag>
+                <source_type type="OptionField">
+                    <Default>inline</Default>
+                    <Required>Y</Required>
+                    <OptionValues>
+                        <inline>Inline Entries</inline>
+                        <url>URL Subscription</url>
+                        <asn>ASN Prefix Lookup</asn>
+                    </OptionValues>
+                </source_type>
+                <source_url type="TextField">
+                    <Required>N</Required>
+                </source_url>
+                <format_parser type="OptionField">
+                    <Default>auto</Default>
+                    <Required>Y</Required>
+                    <OptionValues>
+                        <auto>Auto-Detect</auto>
+                        <plain>Plain CIDR / Domain</plain>
+                        <clash>Clash / Mihomo Rule-Provider</clash>
+                        <singbox>sing-box Rule-Set JSON</singbox>
+                        <v2ray>v2fly domain-list-community</v2ray>
+                        <surge_qx>Surge / QX / Loon</surge_qx>
+                        <adblock_hosts>AdBlock / Hosts</adblock_hosts>
+                        <ip_json>Provider IP JSON</ip_json>
+                    </OptionValues>
+                </format_parser>
+                <refresh_interval_hours type="IntegerField">
+                    <Default>24</Default>
+                    <MinimumValue>0</MinimumValue>
+                    <MaximumValue>720</MaximumValue>
+                </refresh_interval_hours>
+                <inline_entries type="TextField">
+                    <Required>N</Required>
+                </inline_entries>
+                <exclude_entries type="TextField">
+                    <Required>N</Required>
+                </exclude_entries>
+                <notes type="TextField">
+                    <Required>N</Required>
+                </notes>
+            </list>
+        </lists>
+    </items>
+</model>

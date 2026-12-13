@@ -1,0 +1,9 @@
+<acl>
+    <page-services-proxycheap>
+        <name>Services: Proxy-Cheap</name>
+        <patterns>
+            <pattern>ui/proxycheap/*</pattern>
+            <pattern>api/proxycheap/*</pattern>
+        </patterns>
+    </page-services-proxycheap>
+</acl>

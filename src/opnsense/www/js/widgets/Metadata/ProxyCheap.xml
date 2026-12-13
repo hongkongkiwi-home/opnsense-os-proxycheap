@@ -1,0 +1,16 @@
+<metadata>
+    <proxycheap>
+        <filename>ProxyCheap.js</filename>
+        <endpoints>
+            <endpoint>/api/proxycheap/service/stats</endpoint>
+        </endpoints>
+        <translations>
+            <title>Proxy-Cheap</title>
+            <balance>Balance</balance>
+            <proxies>Proxies</proxies>
+            <xray>Xray</xray>
+            <running>Running</running>
+            <stopped>Stopped</stopped>
+        </translations>
+    </proxycheap>
+</metadata>

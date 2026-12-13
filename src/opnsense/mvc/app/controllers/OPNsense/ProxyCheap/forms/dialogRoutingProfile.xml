@@ -1,0 +1,8 @@
+<form>
+    <field><id>routingprofile.enabled</id><label>Enabled</label><type>checkbox</type></field>
+    <field><id>routingprofile.name</id><label>Profile Name</label><type>text</type></field>
+    <field><id>routingprofile.description</id><label>Description</label><type>text</type></field>
+    <field><id>routingprofile.default_action</id><label>Default Action</label><type>dropdown</type></field>
+    <field><id>routingprofile.default_proxy_uuid</id><label>Default Proxy UUID</label><type>text</type></field>
+    <field><id>routingprofile.rules_json</id><label>Rules JSON</label><type>textbox</type></field>
+</form>
