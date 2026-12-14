@@ -6,6 +6,12 @@
         <help>Enable the Proxy-Cheap daemon, local proxy listeners, and/or transparent routing.</help>
     </field>
     <field>
+        <id>general.provider</id>
+        <label>Proxy Provider</label>
+        <type>dropdown</type>
+        <help>Which upstream proxy provider serves this account. Credentials, API base URL, and available lifecycle actions follow the selected provider (see docs/PROVIDERS.md).</help>
+    </field>
+    <field>
         <id>general.auth_mode</id>
         <label>Auth Mode</label>
         <type>dropdown</type>

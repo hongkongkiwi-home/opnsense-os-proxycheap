@@ -50,6 +50,7 @@
       <button class="btn btn-primary" id="pc-btn-sync"><i class="fa fa-refresh"></i> Sync Proxy-Cheap Account</button>
       <button class="btn btn-default" id="pc-btn-whitelist"><i class="fa fa-shield"></i> Whitelist Router WAN IP</button>
       <button class="btn btn-default" id="pc-btn-health"><i class="fa fa-heartbeat"></i> Check Proxy Health</button>
+      <span class="pc-badge pc-badge-info" id="pc-provider-badge" title="Active proxy provider">Proxy-Cheap</span>
       {% if stealthTunnelsInstalled %}
       <button class="btn btn-info" id="pc-btn-sync-stealthtunnels"><i class="fa fa-exchange"></i> Sync to Stealth Tunnels</button>
       {% endif %}
@@ -83,7 +84,7 @@
     {% endif %}
 
     {% if curSection == 'proxies' %}
-    <h4>Upstream Proxies</h4>
+    <h4>Proxy List</h4>
     <div class="pc-table-wrap">
     <table id="grid-proxies" class="table table-condensed table-hover table-striped" data-editDialog="dialogProxy" data-editAlert="pcProxyAlert">
       <thead>
@@ -254,6 +255,7 @@
     </div>
 
     {{ partial("layout_partials/base_form", ['fields': generalForm, 'id': 'frm_general']) }}
+    <p class="text-muted" style="margin-top: 8px;"><strong id="pc-provider-name">Proxy-Cheap</strong> &mdash; <span id="pc-provider-help">Provider-specific credentials and actions come from the daemon provider registry.</span></p>
     <div class="pc-toolbar" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(148, 163, 184, 0.2);">
       <button class="btn btn-primary" id="pc-btn-save-general"><i class="fa fa-save"></i> Save Settings</button>
       <button class="btn btn-success" id="pc-btn-connect-sync"><i class="fa fa-plug"></i> Save, Test &amp; Sync</button>
@@ -352,11 +354,52 @@ $(document).ready(function () {
   }
 
   let pcQcManualToggle = false;
+
+  // Provider registry state. Anything not yet loaded counts as supported, so a
+  // daemon hiccup never hides an action that actually works; unsupported calls
+  // still fail loudly in the daemon.
+  let pcProvider = { id: '', name: 'Proxy-Cheap', capabilities: {} };
+  function pcCap(name) {
+    if (!pcProvider.id || !pcProvider.capabilities) return true;
+    return pcProvider.capabilities[name] !== false;
+  }
+
+  function applyProviderCapabilities() {
+    const whitelistCap = pcCap('whitelist_ip');
+    const configured = !$('#pc-btn-sync').prop('disabled');
+    $('#pc-btn-whitelist')
+      .prop('disabled', !configured || !whitelistCap)
+      .attr('title', whitelistCap ? '' : pcProvider.name + ' does not support IP whitelisting');
+    $('#pc-btn-sync').html('<i class="fa fa-refresh"></i> Sync ' + pcProvider.name + ' Account');
+    if ($('#grid-proxies').length) {
+      $('#grid-proxies').bootgrid('reload');
+    }
+  }
+
+  function loadProviderRegistry() {
+    ajaxGet('/api/proxycheap/general/providers', {}, function (d) {
+      if (!d || !Array.isArray(d.providers) || d.providers.length === 0) return;
+      const wanted = d.active || d.configured || d.providers[0].id;
+      const active = d.providers.find(function (p) { return p.id === wanted; }) || d.providers[0];
+      if (!active) return;
+      pcProvider = {
+        id: active.id,
+        name: active.display_name || active.id,
+        capabilities: active.capabilities || {}
+      };
+      $('#pc-provider-badge').text(pcProvider.name);
+      if ($('#pc-provider-name').length) $('#pc-provider-name').text(pcProvider.name);
+      if ($('#pc-provider-help').length) $('#pc-provider-help').text(active.credentials_help || '');
+      applyProviderCapabilities();
+    });
+  }
+
   function refreshToolbarAccountState() {
     ajaxGet('/api/proxycheap/general/account_status', {}, function (st) {
       const configured = !!(st && (st.has_api_key || st.has_session_token));
       const tip = configured ? '' : 'Configure API Key or Session JWT in Account & Settings first';
-      $('#pc-btn-sync, #pc-btn-whitelist').prop('disabled', !configured).attr('title', tip);
+      $('#pc-btn-sync').prop('disabled', !configured).attr('title', tip);
+      $('#pc-btn-whitelist').prop('disabled', !configured || !pcCap('whitelist_ip')).attr('title', !configured ? tip : '');
       if ($('#pc-btn-setup-account').length) {
         $('#pc-btn-setup-account').toggle(!configured);
       }
@@ -396,6 +439,7 @@ $(document).ready(function () {
   }
 
   refreshToolbarAccountState();
+  loadProviderRegistry();
 
   function loadDiagnostics() {
     if (!$('#pc-pf-rules').length) return;
@@ -683,13 +727,20 @@ $(document).ready(function () {
           },
           commands: function (col, row) {
             const nextProto = (String(row.protocol || '').toLowerCase() === 'http') ? 'SOCKS5' : 'HTTP';
-            return '<button type="button" class="btn btn-xs btn-default pc-act-default" data-row-id="' + row.uuid + '" title="Set as Default"><span class="fa fa-star"></span></button> '
-              + '<button type="button" class="btn btn-xs btn-default pc-act-test" data-row-id="' + row.uuid + '" title="Test Probe"><span class="fa fa-heartbeat"></span></button> '
-              + '<button type="button" class="btn btn-xs btn-default pc-act-proto" data-row-id="' + row.uuid + '" data-proto="' + nextProto + '" title="Switch to ' + nextProto + '"><span class="fa fa-exchange"></span></button> '
-              + '<button type="button" class="btn btn-xs btn-default pc-act-wl" data-row-id="' + row.uuid + '" title="Whitelist Router WAN IP"><span class="fa fa-shield"></span></button> '
-              + '<button type="button" class="btn btn-xs btn-default pc-act-rotate" data-row-id="' + row.uuid + '" title="Rotate IP (Mobile)"><span class="fa fa-random"></span></button> '
-              + '<button type="button" class="btn btn-xs btn-default command-edit" data-row-id="' + row.uuid + '"><span class="fa fa-pencil"></span></button> '
+            let html = '<button type="button" class="btn btn-xs btn-default pc-act-default" data-row-id="' + row.uuid + '" title="Set as Default"><span class="fa fa-star"></span></button> '
+              + '<button type="button" class="btn btn-xs btn-default pc-act-test" data-row-id="' + row.uuid + '" title="Test Probe"><span class="fa fa-heartbeat"></span></button> ';
+            if (pcCap('change_protocol')) {
+              html += '<button type="button" class="btn btn-xs btn-default pc-act-proto" data-row-id="' + row.uuid + '" data-proto="' + nextProto + '" title="Switch to ' + nextProto + '"><span class="fa fa-exchange"></span></button> ';
+            }
+            if (pcCap('whitelist_ip')) {
+              html += '<button type="button" class="btn btn-xs btn-default pc-act-wl" data-row-id="' + row.uuid + '" title="Whitelist Router WAN IP"><span class="fa fa-shield"></span></button> ';
+            }
+            if (pcCap('rotate_ip')) {
+              html += '<button type="button" class="btn btn-xs btn-default pc-act-rotate" data-row-id="' + row.uuid + '" title="Rotate IP (Mobile)"><span class="fa fa-random"></span></button> ';
+            }
+            html += '<button type="button" class="btn btn-xs btn-default command-edit" data-row-id="' + row.uuid + '"><span class="fa fa-pencil"></span></button> '
               + '<button type="button" class="btn btn-xs btn-default command-delete" data-row-id="' + row.uuid + '"><span class="fa fa-trash-o"></span></button>';
+            return html;
           }
         }
       }

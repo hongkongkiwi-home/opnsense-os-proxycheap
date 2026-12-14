@@ -2,6 +2,15 @@
 
 All notable changes to `os-proxycheap` are documented in this file.
 
+## [Unreleased]
+
+### Added
+- Pluggable proxy providers: a `ProxyProvider` trait, a provider registry in `daemon/src/providers.rs`, and a `general.provider` setting (default `proxycheap`), so another upstream proxy vendor can be added without touching routing, rendering, health checks, or lists. `proxycheap-daemon providers` exposes the registry and capability flags to the GUI, which hides actions a provider does not implement. See `docs/PROVIDERS.md`.
+- Preset lists `ai/meta-muse`, `ai/fireworks-ai`, and `ai/openrouter` for Meta Muse (Facebook AI), Fireworks AI, and OpenRouter traffic, all folded into the `ai/ai-all` aggregate.
+
+### Changed
+- Menu moved from **Services → Proxy-Cheap** to **VPN → Upstream Proxies**, so it sits beside the tunnel and egress plugins in its own area. OPNsense renders three menu levels (`layout_partials/base_menu_system.volt`), so the five pages hang directly off Upstream Proxies instead of a nested Proxy-Cheap submenu; the former Upstream Proxies page is now **Proxy List** to avoid repeating the container name. Page URLs, ACL id (`page-services-proxycheap`), config root, and dashboard widget links are unchanged, so existing privileges, bookmarks, and widget links keep working.
+
 ## [1.0.0] - 2026-12-13
 
 ### Added

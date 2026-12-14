@@ -1,6 +1,6 @@
 <acl>
     <page-services-proxycheap>
-        <name>Services: Proxy-Cheap</name>
+        <name>VPN: Upstream Proxies: Proxy-Cheap</name>
         <patterns>
             <pattern>ui/proxycheap/*</pattern>
             <pattern>api/proxycheap/*</pattern>

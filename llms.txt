@@ -5,7 +5,8 @@
 ## Quick Facts
 - **Repository:** https://github.com/hongkongkiwi/opnsense-os-proxycheap
 - **Package / Plugin:** `os-proxycheap` (`PLUGIN_NAME=proxycheap`)
-- **OPNsense Menu:** `Services → Proxy-Cheap`
+- **OPNsense Menu:** `VPN → Upstream Proxies` (Overview, Proxy List, Routing & Rules, Account & Settings, Diagnostics & Logs)
+- **Proxy Providers:** pluggable registry (`general.provider`, default `proxycheap`); add a vendor per `docs/PROVIDERS.md`
 - **Config XML Root:** `/conf/config.xml` → `<OPNsense><ProxyCheap>`
 - **Daemon Binary:** `/usr/local/bin/proxycheap-daemon`
 - **Service / Boot Hook:** `/usr/local/etc/rc.d/proxycheap`, `/usr/local/etc/rc.syshook.d/start/90-proxycheap`

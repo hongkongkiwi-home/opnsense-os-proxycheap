@@ -32,7 +32,7 @@
 
 ## Screenshot
 
-> Showcase visual illustrating the **Services → Proxy-Cheap → Overview** panel.
+> Showcase visual illustrating the **VPN → Upstream Proxies → Overview** panel.
 
 ![OPNsense Proxy-Cheap Dashboard](docs/images/dashboard.png)
 
@@ -47,7 +47,8 @@
   - **Explicit Local Proxy Mode**: Optional local SOCKS5 (`:10810`) and HTTP (`:18080`) listeners obeying the same default + routing rules, plus optional dedicated per-proxy local ports.
   - **Source Rules**: Match OPNsense interfaces, IP/CIDR subnets, or Firewall Aliases → specific proxy, Routing Profile, Direct WAN, or Block.
   - **Routing Profiles & Lists**: Curated Preset Lists (countries, AI services, streaming, split-tunnel, adblock) + Custom Inline/URL/ASN Lists.
-- **Native OPNsense Integration**: Lives under **Services → Proxy-Cheap**, persists in `/conf/config.xml`, includes a Dashboard Widget (`ProxyCheap`), and ships `proxycheap_syslog()` + `OPNsense/Syslog/local/proxycheap.conf`.
+- **Native OPNsense Integration**: Lives under **VPN → Upstream Proxies** as its own area (Overview, Proxy List, Routing & Rules, Account & Settings, Diagnostics & Logs), persists in `/conf/config.xml`, includes a Dashboard Widget (`ProxyCheap`), and ships `proxycheap_syslog()` + `OPNsense/Syslog/local/proxycheap.conf`.
+- **Pluggable Proxy Providers**: Proxy-Cheap is one implementation behind a `ProxyProvider` boundary (`daemon/src/providers.rs`) selected by `general.provider`. The daemon exposes the registry and per-provider capability flags (`proxycheap-daemon providers`), and the GUI hides actions a provider does not support. Adding a vendor is covered in [docs/PROVIDERS.md](docs/PROVIDERS.md).
 - **Coexistence & Integration with `os-stealth-tunnels`**:
   - Strictly isolated resources: PF anchor `proxycheap`, config `/usr/local/etc/proxycheap/xray.json`, PID `/var/run/proxycheap-xray.pid`, Xray API port `10086`, tproxy port `12346` (vs `stealthtunnels`'s `10085`/`12345`), and `/var/db/proxycheap*`.
   - PF rules automatically exclude `awg*` interfaces and `stealthtunnels` listen ports/exit IPs.

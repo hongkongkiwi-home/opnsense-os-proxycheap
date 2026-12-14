@@ -1,11 +1,11 @@
 <menu>
-    <Services>
-        <ProxyCheap VisibleName="Proxy-Cheap" cssClass="fa fa-globe fa-fw">
-            <Overview VisibleName="Overview" url="/ui/proxycheap/index" Order="10"/>
-            <Proxies VisibleName="Upstream Proxies" url="/ui/proxycheap/index/proxies" Order="20"/>
-            <Routing VisibleName="Routing &amp; Rules" url="/ui/proxycheap/index/routing" Order="30"/>
-            <Settings VisibleName="Account &amp; Settings" url="/ui/proxycheap/index/settings" Order="40"/>
-            <Diagnostics VisibleName="Diagnostics &amp; Logs" url="/ui/proxycheap/index/diagnostics" Order="50"/>
-        </ProxyCheap>
-    </Services>
+    <VPN>
+        <UpstreamProxies VisibleName="Upstream Proxies" cssClass="fa fa-random fa-fw" Order="40">
+            <ProxyCheapOverview VisibleName="Overview" url="/ui/proxycheap/index" Order="10"/>
+            <ProxyCheapUpstream VisibleName="Proxy List" url="/ui/proxycheap/index/proxies" Order="20"/>
+            <ProxyCheapRouting VisibleName="Routing &amp; Rules" url="/ui/proxycheap/index/routing" Order="30"/>
+            <ProxyCheapSettings VisibleName="Account &amp; Settings" url="/ui/proxycheap/index/settings" Order="40"/>
+            <ProxyCheapDiagnostics VisibleName="Diagnostics &amp; Logs" url="/ui/proxycheap/index/diagnostics" Order="50"/>
+        </UpstreamProxies>
+    </VPN>
 </menu>

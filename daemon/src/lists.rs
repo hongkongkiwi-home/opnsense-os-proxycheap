@@ -211,4 +211,23 @@ mod tests {
     fn catalog_loads_presets() {
         assert!(!load_catalog().is_empty());
     }
+
+    #[test]
+    fn catalog_includes_ai_provider_presets() {
+        let catalog = load_catalog();
+        for id in ["meta-muse", "fireworks-ai", "openrouter"] {
+            let list = catalog
+                .iter()
+                .find(|l| l.category == "ai" && l.id == id)
+                .unwrap_or_else(|| panic!("missing preset ai/{id}"));
+            assert!(!list.builtin.is_empty(), "ai/{id} has no builtin domains");
+        }
+        let ai_all = catalog
+            .iter()
+            .find(|l| l.category == "ai" && l.id == "ai-all")
+            .expect("missing preset ai/ai-all");
+        for id in ["meta-muse", "fireworks-ai", "openrouter"] {
+            assert!(ai_all.include.iter().any(|i| i == id), "ai/ai-all omits {id}");
+        }
+    }
 }

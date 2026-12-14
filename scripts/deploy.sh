@@ -52,4 +52,4 @@ fi
 /usr/local/etc/rc.syshook.d/start/90-proxycheap --no-reconfigure
 EOF
 
-echo "==> Done! Open OPNsense GUI -> Services -> Proxy-Cheap"
+echo "==> Done! Open OPNsense GUI -> VPN -> Upstream Proxies"

@@ -1182,7 +1182,7 @@
       "id": "ai-all",
       "category": "ai",
       "name": "All AI Services",
-      "description": "Combined rule list for OpenAI, Anthropic, Google AI, Copilot, Cursor/Codeium, Perplexity, xAI, and AI media hubs.",
+      "description": "Combined rule list for OpenAI, Anthropic, Google AI, Copilot, Cursor/Codeium, Perplexity, xAI, Meta Muse, Fireworks AI, OpenRouter, and AI media hubs.",
       "kind": "mixed",
       "default_policy": "PROXY",
       "include": [
@@ -1192,7 +1192,10 @@
         "github-copilot",
         "cursor-codeium",
         "perplexity-xai",
-        "ai-media-hubs"
+        "ai-media-hubs",
+        "meta-muse",
+        "fireworks-ai",
+        "openrouter"
       ],
       "sources": [],
       "builtin": []
@@ -2515,6 +2518,64 @@
         "rakuten.co.jp",
         "yahoo.co.jp",
         "yimg.jp"
+      ]
+    },
+    {
+      "id": "meta-muse",
+      "category": "ai",
+      "name": "Meta Muse (Facebook AI)",
+      "description": "Meta Muse agent app, Muse Secure VM gateways, Meta AI, Meta Model API, sign-in, upload, and Meta CDN domains.",
+      "kind": "domain",
+      "default_policy": "PROXY",
+      "sources": [],
+      "builtin": [
+        "agent.meta.ai",
+        "ai.meta.com",
+        "api.meta.ai",
+        "api.muse.ai",
+        "auth.meta.ai",
+        "auth.meta.com",
+        "dev.meta.ai",
+        "fbcdn.net",
+        "hatch.meta.ai",
+        "hatch.metaaivm.com",
+        "meta.ai",
+        "meta.com",
+        "metaaivm.com",
+        "muse.ai",
+        "rupload.meta.ai"
+      ]
+    },
+    {
+      "id": "fireworks-ai",
+      "category": "ai",
+      "name": "Fireworks AI",
+      "description": "Fireworks AI site, platform console, global and US inference APIs, docs, status, and Nexus.",
+      "kind": "domain",
+      "default_policy": "PROXY",
+      "sources": [],
+      "builtin": [
+        "api.fireworks.ai",
+        "app.fireworks.ai",
+        "docs.fireworks.ai",
+        "fireworks.ai",
+        "nexus.fireworks.ai",
+        "status.fireworks.ai",
+        "us.api.fireworks.ai"
+      ]
+    },
+    {
+      "id": "openrouter",
+      "category": "ai",
+      "name": "OpenRouter",
+      "description": "OpenRouter web app, inference API, and EU/US in-region API endpoints.",
+      "kind": "domain",
+      "default_policy": "PROXY",
+      "sources": [],
+      "builtin": [
+        "eu.openrouter.ai",
+        "openrouter.ai",
+        "us.openrouter.ai"
       ]
     }
   ]

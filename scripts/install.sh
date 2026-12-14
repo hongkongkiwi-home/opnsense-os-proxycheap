@@ -51,4 +51,4 @@ if [ -f /usr/local/etc/rc.configure_plugins ]; then
 fi
 /usr/local/etc/rc.syshook.d/start/90-proxycheap --no-reconfigure || true
 
-echo "==> os-proxycheap installed! Open OPNsense GUI -> Services -> Proxy-Cheap"
+echo "==> os-proxycheap installed! Open OPNsense GUI -> VPN -> Upstream Proxies"

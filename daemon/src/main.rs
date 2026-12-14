@@ -2,6 +2,7 @@ mod config;
 mod health;
 mod lists;
 mod lists_sync;
+mod providers;
 mod proxycheap_api;
 mod render;
 mod sync;
@@ -288,6 +289,7 @@ fn main() {
                 Ok(json!({ "ok": h.healthy, "uuid": uuid, "health": h }))
             })
         }
+        "providers" => load_from_opnsense_xml(&config_xml).map(|cfg| providers::describe(&cfg)),
         "test-auth" => load_from_opnsense_xml(&config_xml).and_then(|cfg| sync::test_auth(&cfg)),
         "sync-account" => load_from_opnsense_xml(&config_xml).and_then(|cfg| {
             let no_php = args.iter().any(|a| a == "--no-php");
@@ -303,8 +305,8 @@ fn main() {
             load_from_opnsense_xml(&config_xml).and_then(|cfg| {
                 let node = cfg.proxies.get(&uuid).ok_or("unknown proxy uuid")?;
                 let proto: Protocol = proto_s.parse()?;
-                let client = sync::build_client(&cfg)?;
-                client.change_protocol(&node.proxycheap_id, proto)?;
+                let provider = sync::build_provider(&cfg)?;
+                provider.change_protocol(&node.proxycheap_id, proto)?;
                 Ok(json!({ "ok": true, "proxy_id": node.proxycheap_id, "protocol": proto.to_string() }))
             })
         }
@@ -320,8 +322,8 @@ fn main() {
             load_from_opnsense_xml(&config_xml).and_then(|cfg| {
                 let node = cfg.proxies.get(&uuid).ok_or("unknown proxy uuid")?;
                 let at: AuthType = auth_s.parse()?;
-                let client = sync::build_client(&cfg)?;
-                client.change_auth_type(&node.proxycheap_id, at, &ips)?;
+                let provider = sync::build_provider(&cfg)?;
+                provider.change_auth_type(&node.proxycheap_id, at, &ips)?;
                 Ok(json!({ "ok": true, "proxy_id": node.proxycheap_id, "auth_type": at.to_string() }))
             })
         }
@@ -329,8 +331,8 @@ fn main() {
             let uuid = get_arg_val(&args, "--uuid").unwrap_or_default();
             load_from_opnsense_xml(&config_xml).and_then(|cfg| {
                 let node = cfg.proxies.get(&uuid).ok_or("unknown proxy uuid")?;
-                let client = sync::build_client(&cfg)?;
-                client.rotate_ip(&node.proxycheap_id)?;
+                let provider = sync::build_provider(&cfg)?;
+                provider.rotate_ip(&node.proxycheap_id)?;
                 Ok(json!({ "ok": true, "proxy_id": node.proxycheap_id }))
             })
         }
@@ -345,6 +347,8 @@ fn main() {
             Ok(json!({
                 "ok": true,
                 "enabled": cfg.general.enabled,
+                "provider": cfg.general.provider,
+                "provider_active": providers::canonical_id(&cfg.general.provider).unwrap_or(""),
                 "xray_running": is_xray_running().is_some(),
                 "xray_pid": is_xray_running(),
                 "transparent_enabled": cfg.general.transparent_enabled,
@@ -359,8 +363,8 @@ fn main() {
             let uuid = get_arg_val(&args, "--uuid").unwrap_or_default();
             load_from_opnsense_xml(&config_xml).and_then(|cfg| {
                 let node = cfg.proxies.get(&uuid).ok_or("unknown proxy uuid")?;
-                let client = sync::build_client(&cfg)?;
-                let proxy = client.get_proxy(&node.proxycheap_id)?;
+                let provider = sync::build_provider(&cfg)?;
+                let proxy = provider.get_proxy(&node.proxycheap_id)?;
                 Ok(json!({ "ok": true, "proxy": proxy }))
             })
         }
@@ -368,8 +372,8 @@ fn main() {
             let uuid = get_arg_val(&args, "--uuid").unwrap_or_default();
             load_from_opnsense_xml(&config_xml).and_then(|cfg| {
                 let node = cfg.proxies.get(&uuid).ok_or("unknown proxy uuid")?;
-                let client = sync::build_client(&cfg)?;
-                let opts = client.protocol_options(&node.proxycheap_id)?;
+                let provider = sync::build_provider(&cfg)?;
+                let opts = provider.protocol_options(&node.proxycheap_id)?;
                 Ok(json!({ "ok": true, "options": opts }))
             })
         }
@@ -377,8 +381,8 @@ fn main() {
             let uuid = get_arg_val(&args, "--uuid").unwrap_or_default();
             load_from_opnsense_xml(&config_xml).and_then(|cfg| {
                 let node = cfg.proxies.get(&uuid).ok_or("unknown proxy uuid")?;
-                let client = sync::build_client(&cfg)?;
-                let opts = client.auth_type_options(&node.proxycheap_id)?;
+                let provider = sync::build_provider(&cfg)?;
+                let opts = provider.auth_type_options(&node.proxycheap_id)?;
                 Ok(json!({ "ok": true, "options": opts }))
             })
         }
@@ -388,8 +392,8 @@ fn main() {
             let enabled = matches!(enabled_s.trim(), "1" | "true" | "yes" | "on");
             load_from_opnsense_xml(&config_xml).and_then(|cfg| {
                 let node = cfg.proxies.get(&uuid).ok_or("unknown proxy uuid")?;
-                let client = sync::build_client(&cfg)?;
-                client.set_auto_extend(&node.proxycheap_id, enabled)?;
+                let provider = sync::build_provider(&cfg)?;
+                provider.set_auto_extend(&node.proxycheap_id, enabled)?;
                 Ok(json!({ "ok": true, "proxy_id": node.proxycheap_id, "auto_extend": enabled }))
             })
         }
@@ -433,7 +437,7 @@ fn main() {
             }
         }
         "help" | "-h" | "--help" => {
-            println!("proxycheap-daemon <serve|reconfigure|healthcheck|test-proxy|test-auth|sync-account|whitelist-wan|get-proxy|protocol-options|change-protocol|auth-type-options|change-auth-type|set-auto-extend|rotate-ip|sync-lists|stats|list-presets> [--config /conf/config.xml]");
+            println!("proxycheap-daemon <serve|reconfigure|healthcheck|test-proxy|test-auth|sync-account|whitelist-wan|get-proxy|protocol-options|change-protocol|auth-type-options|change-auth-type|set-auto-extend|rotate-ip|sync-lists|stats|list-presets|providers> [--config /conf/config.xml]");
             exit(0);
         }
         other => Err(format!("unknown subcommand '{other}'")),

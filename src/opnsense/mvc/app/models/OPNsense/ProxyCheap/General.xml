@@ -7,6 +7,13 @@
             <Default>0</Default>
             <Required>Y</Required>
         </enabled>
+        <provider type="OptionField">
+            <Default>proxycheap</Default>
+            <Required>Y</Required>
+            <OptionValues>
+                <proxycheap>Proxy-Cheap</proxycheap>
+            </OptionValues>
+        </provider>
         <auth_mode type="OptionField">
             <Default>api_key</Default>
             <Required>Y</Required>

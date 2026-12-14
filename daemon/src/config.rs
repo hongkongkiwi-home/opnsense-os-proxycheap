@@ -46,6 +46,8 @@ pub struct StealthTunnelsInfo {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GeneralConfig {
     pub enabled: bool,
+    /// Which pluggable proxy provider serves this account (see `providers`).
+    pub provider: String,
     pub auth_mode: String,
     pub api_key: String,
     pub api_secret: String,
@@ -84,6 +86,7 @@ impl Default for GeneralConfig {
     fn default() -> Self {
         Self {
             enabled: false,
+            provider: "proxycheap".into(),
             auth_mode: "api_key".into(),
             api_key: String::new(),
             api_secret: String::new(),
@@ -568,6 +571,7 @@ fn push_local_domain(out: &mut Vec<String>, raw: &str) {
 fn apply_general_field(g: &mut GeneralConfig, tag: &str, val: &str) {
     match tag {
         "enabled" => g.enabled = parse_bool(val),
+        "provider" if !val.trim().is_empty() => g.provider = val.trim().into(),
         "auth_mode" => g.auth_mode = val.into(),
         "api_key" => g.api_key = val.into(),
         "api_secret" => g.api_secret = val.into(),
@@ -688,6 +692,27 @@ fn apply_rprof_field(p: &mut RoutingProfileConfig, tag: &str, val: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parses_provider_with_proxycheap_default() {
+        let absent = parse_opnsense_xml(
+            "<opnsense><OPNsense><ProxyCheap><general><enabled>1</enabled></general></ProxyCheap></OPNsense></opnsense>",
+        )
+        .unwrap();
+        assert_eq!(absent.general.provider, "proxycheap");
+
+        let set = parse_opnsense_xml(
+            "<opnsense><OPNsense><ProxyCheap><general><provider>brightdata</provider></general></ProxyCheap></OPNsense></opnsense>",
+        )
+        .unwrap();
+        assert_eq!(set.general.provider, "brightdata");
+
+        let blank = parse_opnsense_xml(
+            "<opnsense><OPNsense><ProxyCheap><general><provider>  </provider></general></ProxyCheap></OPNsense></opnsense>",
+        )
+        .unwrap();
+        assert_eq!(blank.general.provider, "proxycheap");
+    }
 
     #[test]
     fn parses_proxycheap_interfaces_aliases_and_stealthtunnels() {

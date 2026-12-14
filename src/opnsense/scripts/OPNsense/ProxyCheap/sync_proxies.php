@@ -21,6 +21,13 @@ if (!is_array($decoded) || !isset($decoded['proxies']) || !is_array($decoded['pr
     exit(1);
 }
 
+// Provider that produced this payload (see docs/PROVIDERS.md). Older payloads
+// predate the field and can only have come from Proxy-Cheap.
+$provider = trim((string)($decoded['provider'] ?? 'proxycheap'));
+if ($provider === '') {
+    $provider = 'proxycheap';
+}
+
 $model = new UpstreamProxy();
 $existingByPcId = [];
 foreach ($model->proxies->proxy->iterateItems() as $uuid => $node) {
@@ -40,7 +47,7 @@ foreach ($decoded['proxies'] as $raw) {
     if (!is_array($raw)) {
         continue;
     }
-    $mapped = ProxyResolver::mapApiProxy($raw);
+    $mapped = ProxyResolver::mapApiProxy($raw, $provider);
     $pcId = $mapped['proxycheap_id'];
     if ($pcId === '') {
         continue;
@@ -57,7 +64,7 @@ foreach ($decoded['proxies'] as $raw) {
     } else {
         $node = $model->proxies->proxy->add();
         $node->proxycheap_id = $pcId;
-        $node->source = 'proxycheap';
+        $node->source = $provider;
         $node->name = $mapped['name'];
         $node->tag = $mapped['tag'];
         $node->udp_enabled = '1';
@@ -91,7 +98,7 @@ foreach ($decoded['proxies'] as $raw) {
 }
 
 foreach ($existingByPcId as $pcId => [$uuid, $node]) {
-    if (!isset($seenIds[$pcId]) && (string)$node->source === 'proxycheap' && (string)$node->enabled === '1') {
+    if (!isset($seenIds[$pcId]) && (string)$node->source === $provider && (string)$node->enabled === '1') {
         $node->enabled = '0';
         $node->status = 'MISSING';
         $disabled++;

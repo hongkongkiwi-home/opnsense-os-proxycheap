@@ -1,5 +1,6 @@
 use crate::config::PluginConfig;
-use crate::proxycheap_api::{jwt_expiry, normalize_session_token, now_unix, Credentials, Proxy, ProxyCheapClient};
+use crate::providers::{self, ProxyProvider};
+use crate::proxycheap_api::{jwt_expiry, normalize_session_token, now_unix, Proxy};
 use serde_json::{json, Value};
 use std::process::Command;
 
@@ -24,14 +25,16 @@ pub fn detect_wan_ipv4() -> Option<String> {
     }
 }
 
-pub fn build_client(cfg: &PluginConfig) -> Result<ProxyCheapClient, String> {
-    let creds = Credentials::from_general(&cfg.general)?;
-    ProxyCheapClient::new(&cfg.general.api_base_url, creds)
+/// Build the provider selected in `general.provider`.
+pub fn build_provider(cfg: &PluginConfig) -> Result<Box<dyn ProxyProvider>, String> {
+    providers::build(cfg)
 }
 
 pub fn test_auth(cfg: &PluginConfig) -> Result<Value, String> {
-    let client = build_client(cfg)?;
-    let method = client.method();
+    let provider = build_provider(cfg)?;
+    let descriptor = provider.descriptor();
+    let caps = descriptor.capabilities;
+    let method = provider.auth_method();
     let jwt_exp = if method == "session-token" {
         jwt_expiry(&normalize_session_token(&cfg.general.session_token))
     } else {
@@ -42,11 +45,21 @@ pub fn test_auth(cfg: &PluginConfig) -> Result<Value, String> {
             return Err("Dashboard session JWT has expired; refresh it and retry.".into());
         }
     }
-    let bal = client.get_balance()?;
+    // Prove the credentials against whichever operation the provider exposes:
+    // account balance when it has one, otherwise the proxy list itself.
+    let (balance, proxy_count) = if caps.balance {
+        let bal = provider.get_balance()?;
+        (bal.get("balance").cloned().unwrap_or(Value::Null), None)
+    } else {
+        (Value::Null, Some(provider.list_proxies()?.len()))
+    };
     let summary = json!({
         "ok": true,
+        "provider": descriptor.id,
+        "provider_name": descriptor.display_name,
         "auth_method": method,
-        "balance": bal.balance,
+        "balance": balance,
+        "proxy_count": proxy_count,
         "session_expires_at": jwt_exp,
         "checked_at": now_unix(),
     });
@@ -59,19 +72,25 @@ pub fn test_auth(cfg: &PluginConfig) -> Result<Value, String> {
 }
 
 pub fn sync_account(cfg: &PluginConfig, invoke_php: bool) -> Result<Value, String> {
-    let client = build_client(cfg)?;
-    let method = client.method();
+    let provider = build_provider(cfg)?;
+    let descriptor = provider.descriptor();
+    let caps = descriptor.capabilities;
+    let method = provider.auth_method();
     let jwt_exp = if method == "session-token" {
         jwt_expiry(&normalize_session_token(&cfg.general.session_token))
     } else {
         None
     };
-    let bal = client.get_balance()?;
-    let mut proxies: Vec<Proxy> = client.list_proxies()?;
+    let balance = if caps.balance {
+        provider.get_balance()?.get("balance").cloned().unwrap_or(Value::Null)
+    } else {
+        Value::Null
+    };
+    let mut proxies: Vec<Proxy> = provider.list_proxies()?;
 
     let mut whitelisted_wan = String::new();
     let mut whitelist_updates = 0u32;
-    if cfg.general.auto_whitelist_wan {
+    if cfg.general.auto_whitelist_wan && caps.whitelist_ip {
         if let Some(wan_ip) = detect_wan_ipv4() {
             whitelisted_wan = wan_ip.clone();
             for p in &mut proxies {
@@ -91,7 +110,7 @@ pub fn sync_account(cfg: &PluginConfig, invoke_php: bool) -> Result<Value, Strin
                         .unwrap_or_default();
                     if !ips.contains(&wan_ip) {
                         ips.push(wan_ip.clone());
-                        if let Ok(updated) = client.update_whitelist(&p.id, &ips) {
+                        if let Ok(updated) = provider.update_whitelist(&p.id, &ips) {
                             *p = updated;
                             whitelist_updates += 1;
                         }
@@ -103,8 +122,10 @@ pub fn sync_account(cfg: &PluginConfig, invoke_php: bool) -> Result<Value, Strin
 
     let account_summary = json!({
         "ok": true,
+        "provider": descriptor.id,
+        "provider_name": descriptor.display_name,
         "auth_method": method,
-        "balance": bal.balance,
+        "balance": balance,
         "proxy_count": proxies.len(),
         "session_expires_at": jwt_exp,
         "wan_ip": whitelisted_wan,
@@ -119,7 +140,8 @@ pub fn sync_account(cfg: &PluginConfig, invoke_php: bool) -> Result<Value, Strin
 
     let payload = json!({
         "synced_at": now_unix(),
-        "balance": bal.balance,
+        "provider": descriptor.id,
+        "balance": balance,
         "proxies": proxies,
     });
     let payload_str = serde_json::to_string_pretty(&payload).map_err(|e| e.to_string())?;
@@ -157,7 +179,13 @@ pub fn sync_account(cfg: &PluginConfig, invoke_php: bool) -> Result<Value, Strin
 pub fn whitelist_wan_for(cfg: &PluginConfig, target_uuid: &str) -> Result<Value, String> {
     let wan_ip = detect_wan_ipv4()
         .ok_or_else(|| "could not detect router public WAN IPv4".to_string())?;
-    let client = build_client(cfg)?;
+    let provider = build_provider(cfg)?;
+    if !provider.descriptor().capabilities.whitelist_ip {
+        return Err(format!(
+            "provider '{}' does not support IP whitelisting",
+            provider.descriptor().id
+        ));
+    }
     let mut updated = Vec::new();
     let mut errors = Vec::new();
 
@@ -177,7 +205,7 @@ pub fn whitelist_wan_for(cfg: &PluginConfig, target_uuid: &str) -> Result<Value,
         if !ips.contains(&wan_ip) {
             ips.push(wan_ip.clone());
         }
-        match client.update_whitelist(&p.proxycheap_id, &ips) {
+        match provider.update_whitelist(&p.proxycheap_id, &ips) {
             Ok(_) => updated.push(p.proxycheap_id.clone()),
             Err(e) => errors.push(json!({ "proxy_id": p.proxycheap_id, "error": e })),
         }

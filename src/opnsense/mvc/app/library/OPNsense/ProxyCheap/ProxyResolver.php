@@ -126,8 +126,14 @@ class ProxyResolver
     /**
      * Normalize a raw Proxy-Cheap API proxy JSON object into UpstreamProxy fields.
      */
-    public static function mapApiProxy(array $p): array
+    /**
+     * Map one provider-neutral proxy object (the shape the daemon writes to the
+     * sync payload) onto UpstreamProxy fields. `$provider` labels the row so a
+     * later provider switch cannot silently adopt another provider's proxies.
+     */
+    public static function mapApiProxy(array $p, string $provider = 'proxycheap'): array
     {
+        $provider = trim($provider) !== '' ? trim($provider) : 'proxycheap';
         $id = (string)($p['id'] ?? '');
         $conn = is_array($p['connection'] ?? null) ? $p['connection'] : [];
         $auth = is_array($p['authentication'] ?? null) ? $p['authentication'] : [];
@@ -174,7 +180,7 @@ class ProxyResolver
 
         return [
             'proxycheap_id' => $id,
-            'source' => 'proxycheap',
+            'source' => $provider,
             'name' => $name,
             'tag' => $tag,
             'network_type' => $netType,

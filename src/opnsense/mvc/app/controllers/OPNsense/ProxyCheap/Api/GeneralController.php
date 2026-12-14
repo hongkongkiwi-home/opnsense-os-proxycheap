@@ -60,6 +60,28 @@ class GeneralController extends ApiMutableModelControllerBase
         return $res;
     }
 
+    /**
+     * Registry view for the GUI: which providers exist, which one is active, and
+     * what each supports. The daemon owns the registry so PHP never duplicates
+     * provider knowledge.
+     */
+    public function providersAction()
+    {
+        $backend = new Backend();
+        $raw = trim((string)$backend->configdRun('proxycheap providers'));
+        $decoded = json_decode($raw, true);
+        if (is_array($decoded)) {
+            return $decoded;
+        }
+        $g = new \OPNsense\ProxyCheap\General();
+        return [
+            'ok' => false,
+            'configured' => (string)$g->provider,
+            'providers' => [],
+            'error' => $raw !== '' ? $raw : 'No output from daemon (run reconfigure after installing or upgrading)',
+        ];
+    }
+
     public function testAuthAction()
     {
         if (!$this->request->isPost()) {
@@ -116,6 +138,7 @@ class GeneralController extends ApiMutableModelControllerBase
             'ok' => true,
             'account' => ProxyResolver::loadAccountState(),
             'stealthtunnels_installed' => class_exists('\OPNsense\StealthTunnels\ExitNode'),
+            'provider' => (string)$g->provider,
             'auth_mode' => (string)$g->auth_mode,
             'has_api_key' => trim((string)$g->api_key) !== '' && trim((string)$g->api_secret) !== '',
             'has_session_token' => trim($sessionToken) !== '',
