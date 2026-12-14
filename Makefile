@@ -4,7 +4,7 @@ PLUGIN_COMMENT=		Proxy-Cheap Account Sync & Policy Routing (PF + Xray-core)
 PLUGIN_DEPENDS=		xray-core
 PLUGIN_MAINTAINER=	andy@starship.nexus
 PLUGIN_TIER=		3
-PLUGIN_WWW=		https://github.com/hongkongkiwi/opnsense-os-proxycheap
+PLUGIN_WWW=		https://github.com/hongkongkiwi-home/opnsense-os-proxycheap
 PLUGIN_DEVEL=		yes
 
 .include "../../Mk/plugins.mk"

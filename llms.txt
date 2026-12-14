@@ -3,7 +3,7 @@
 > Native OPNsense plugin and lightweight Rust daemon (`proxycheap-daemon`) to authenticate with Proxy-Cheap, sync upstream SOCKS5/HTTP proxies, manage WAN IP whitelisting and rotation, monitor health/failover, and route LAN/VLAN/Alias traffic via FreeBSD PF + dedicated Xray-core.
 
 ## Quick Facts
-- **Repository:** https://github.com/hongkongkiwi/opnsense-os-proxycheap
+- **Repository:** https://github.com/hongkongkiwi-home/opnsense-os-proxycheap
 - **Package / Plugin:** `os-proxycheap` (`PLUGIN_NAME=proxycheap`)
 - **OPNsense Menu:** `VPN → Upstream Proxies` (Overview, Proxy List, Routing & Rules, Account & Settings, Diagnostics & Logs)
 - **Proxy Providers:** pluggable registry (`general.provider`, default `proxycheap`); add a vendor per `docs/PROVIDERS.md`
@@ -16,7 +16,7 @@
 
 ## Install & Deploy
 - **1-line installer on OPNsense (as root):**
-  `fetch -o - https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-proxycheap/main/scripts/install.sh | sh`
+  `fetch -o - https://raw.githubusercontent.com/hongkongkiwi-home/opnsense-os-proxycheap/main/scripts/install.sh | sh`
 - **Deploy from macOS/Linux over SSH:**
   `./scripts/deploy.sh root@<opnsense-ip>`
 - **Build native `.pkg`:**
@@ -35,7 +35,7 @@
 - `pfctl -a proxycheap -sr && pfctl -a proxycheap -sn`
 
 ## Documentation
-- [README.md](https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-proxycheap/main/README.md): Features, architecture, and setup
-- [docs/PRESET_LISTS.md](https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-proxycheap/main/docs/PRESET_LISTS.md): Preset routing and GeoIP lists
-- [CHANGELOG.md](https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-proxycheap/main/CHANGELOG.md): Release history
-- [SECURITY.md](https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-proxycheap/main/SECURITY.md): Security model
+- [README.md](https://raw.githubusercontent.com/hongkongkiwi-home/opnsense-os-proxycheap/main/README.md): Features, architecture, and setup
+- [docs/PRESET_LISTS.md](https://raw.githubusercontent.com/hongkongkiwi-home/opnsense-os-proxycheap/main/docs/PRESET_LISTS.md): Preset routing and GeoIP lists
+- [CHANGELOG.md](https://raw.githubusercontent.com/hongkongkiwi-home/opnsense-os-proxycheap/main/CHANGELOG.md): Release history
+- [SECURITY.md](https://raw.githubusercontent.com/hongkongkiwi-home/opnsense-os-proxycheap/main/SECURITY.md): Security model
