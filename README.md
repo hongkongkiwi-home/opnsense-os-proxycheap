@@ -7,8 +7,8 @@
 **Native OPNsense plugin & lightweight Rust daemon (`proxycheap-daemon`) to authenticate with Proxy-Cheap, sync upstream SOCKS5/HTTP proxies, manage WAN IP whitelisting and rotation, monitor health/failover, and route LAN/VLAN/Alias traffic via FreeBSD PF + Xray-core.**
 
 <p>
-  <a href="https://github.com/hongkongkiwi/opnsense-os-proxycheap/actions/workflows/release.yml"><img src="https://github.com/hongkongkiwi/opnsense-os-proxycheap/actions/workflows/release.yml/badge.svg" alt="CI Status" /></a>
-  <a href="https://github.com/hongkongkiwi/opnsense-os-proxycheap/releases/latest"><img src="https://img.shields.io/github/v/release/hongkongkiwi/opnsense-os-proxycheap?label=release" alt="Latest Release" /></a>
+  <a href="https://github.com/hongkongkiwi-home/opnsense-os-proxycheap/actions/workflows/release.yml"><img src="https://github.com/hongkongkiwi-home/opnsense-os-proxycheap/actions/workflows/release.yml/badge.svg" alt="CI Status" /></a>
+  <a href="https://github.com/hongkongkiwi-home/opnsense-os-proxycheap/releases"><img src="https://img.shields.io/github/v/release/hongkongkiwi-home/opnsense-os-proxycheap?label=release" alt="Latest Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-BSD--2--Clause-blue.svg" alt="License: BSD-2-Clause" /></a>
   <img src="https://img.shields.io/badge/OPNsense-24%20%2F%2025%20%2F%2026-D94F00.svg" alt="OPNsense 24 / 25 / 26" />
   <img src="https://img.shields.io/badge/FreeBSD-14%20%2F%2015%20amd64-AB2B28.svg" alt="FreeBSD 14 / 15 amd64" />
@@ -46,8 +46,8 @@
   - **Transparent Mode** (toggleable): FreeBSD `PF rdr` → dedicated `xray-core` `dokodemo-door` (`tproxy: redirect`) with TLS/HTTP SNI sniffing for domain-based split routing. Blocks external UDP/443 (QUIC) so browsers fall back to TCP/443 TLS for SNI routing.
   - **Explicit Local Proxy Mode**: Optional local SOCKS5 (`:10810`) and HTTP (`:18080`) listeners obeying the same default + routing rules, plus optional dedicated per-proxy local ports.
   - **Source Rules**: Match OPNsense interfaces, IP/CIDR subnets, or Firewall Aliases → specific proxy, Routing Profile, Direct WAN, or Block.
-  - **Routing Profiles & Lists**: Curated Preset Lists (countries, AI services, streaming, split-tunnel, adblock) + Custom Inline/URL/ASN Lists.
-- **Native OPNsense Integration**: Lives under **VPN → Upstream Proxies** as its own area (Overview, Proxy List, Routing & Rules, Account & Settings, Diagnostics & Logs), persists in `/conf/config.xml`, includes a Dashboard Widget (`ProxyCheap`), and ships `proxycheap_syslog()` + `OPNsense/Syslog/local/proxycheap.conf`.
+  - **Routing Profiles & Lists**: Curated Preset Lists (countries, AI services, streaming, split-tunnel, adblock; see [docs/PRESET_LISTS.md](docs/PRESET_LISTS.md)) + Custom Inline/URL/ASN Lists.
+- **Native OPNsense Integration**: Lives under **VPN → Upstream Proxies** as its own area (Overview, Proxy List, Routing & Rules, Account & Settings, Diagnostics & Logs), persists in `/conf/config.xml`, includes Dashboard Widgets (`ProxyCheap` and `ProxyCheapProxies`), and ships `proxycheap_syslog()` + `OPNsense/Syslog/local/proxycheap.conf`.
 - **Pluggable Proxy Providers**: Proxy-Cheap is one implementation behind a `ProxyProvider` boundary (`daemon/src/providers.rs`) selected by `general.provider`. The daemon exposes the registry and per-provider capability flags (`proxycheap-daemon providers`), and the GUI hides actions a provider does not support. Adding a vendor is covered in [docs/PROVIDERS.md](docs/PROVIDERS.md).
 - **Coexistence & Integration with `os-stealth-tunnels`**:
   - Strictly isolated resources: PF anchor `proxycheap`, config `/usr/local/etc/proxycheap/xray.json`, PID `/var/run/proxycheap-xray.pid`, Xray API port `10086`, tproxy port `12346` (vs `stealthtunnels`'s `10085`/`12345`), and `/var/db/proxycheap*`.
@@ -74,23 +74,40 @@ Proxy-Cheap only provides **SOCKS5 and HTTP/HTTPS CONNECT** proxy endpoints (Lay
 
 ## Installation
 
-### Option A — Deploy over SSH from macOS / Linux
+> **Release status**: `os-proxycheap` (`1.0.0` in [Makefile](Makefile)) does not yet have a tagged `v*` `.pkg` release published to the `opnsense-packages` catalog. Use one of the source/SSH installation methods below today, or install via `opnsense-packages` once the first `v*` release is published.
+
+### Option A — Deploy over SSH from macOS / Linux (Current)
+
+Cross-compiles `proxycheap-daemon` for FreeBSD `amd64` via [`scripts/build-freebsd.sh`](scripts/build-freebsd.sh) if `dist/proxycheap-daemon-freebsd-amd64` is missing, then syncs the plugin files and daemon to your OPNsense host:
 
 ```sh
 ./scripts/deploy.sh root@192.168.1.1
 ```
 
-### Option B — 1-Line Installer on OPNsense
+### Option B — 1-Line Source Installer on OPNsense (Current)
+
+Run as `root` on OPNsense (installs `xray-core` if missing and compiles `proxycheap-daemon` from source when no prebuilt binary is bundled — requires `pkg install -y rust` on the router):
 
 ```sh
-fetch -o - https://raw.githubusercontent.com/hongkongkiwi/opnsense-os-proxycheap/main/scripts/install.sh | sh
+fetch -o - https://raw.githubusercontent.com/hongkongkiwi-home/opnsense-os-proxycheap/main/scripts/install.sh | sh
 ```
 
-### Option C — Build FreeBSD `.pkg`
+### Option C — Build FreeBSD `.pkg` (`1.0.0`)
 
 ```sh
 ./scripts/build-freebsd.sh
 ./scripts/build-pkg.sh
+```
+
+Run `scripts/build-pkg.sh` on FreeBSD/OPNsense to emit `dist/os-proxycheap-1.0.0.pkg` via `pkg create` (on macOS/Linux it stages `+MANIFEST` and `plist` under `dist/pkg-stage`).
+
+### Option D — OPNsense Package Repository (`opnsense-packages`, Once Released)
+
+Once a tagged `v*` release is published, `os-proxycheap` will be available through the unified [`hongkongkiwi-home/opnsense-packages`](https://github.com/hongkongkiwi-home/opnsense-packages) package repository:
+
+```sh
+fetch -o /tmp/bootstrap.sh https://github.com/hongkongkiwi-home/opnsense-packages/releases/latest/download/bootstrap.sh && sh /tmp/bootstrap.sh
+pkg install -y os-proxycheap
 ```
 
 ---
@@ -105,16 +122,27 @@ php tests/php_unit_test.php
 
 ## Uninstall
 
+For source/SSH installs:
+
 ```sh
 sh scripts/uninstall.sh          # keep /var/db/proxycheap*
 sh scripts/uninstall.sh --purge  # remove state and generated configs
 ```
 
+For package installs (once installed via `opnsense-packages` or `.pkg`):
+
+```sh
+pkg delete os-proxycheap
+```
+
 ## Related OPNsense Plugins
 
-- **[`os-stealth-tunnels`](https://github.com/hongkongkiwi/opnsense-os-stealth-tunnels)** — Unified OPNsense plugin & Rust daemon for VLESS+Reality, Hysteria2, AmneziaWG, residential exit-node failover, and self-service client management.
-- **[`os-rustdesk-server`](https://github.com/hongkongkiwi/opnsense-os-rustdesk-server)** — Native OPNsense plugin for managing a self-hosted RustDesk ID/rendezvous (`hbbs`) and relay (`hbbr`) server.
+Part of the [`hongkongkiwi-home`](https://github.com/hongkongkiwi-home) OPNsense plugin collection:
+
+- **[`opnsense-packages`](https://github.com/hongkongkiwi-home/opnsense-packages)** — Unified signed FreeBSD/OPNsense `pkg` repository hosting `hongkongkiwi-home` plugins.
+- **[`os-stealth-tunnels`](https://github.com/hongkongkiwi-home/opnsense-os-stealth-tunnels)** — Unified OPNsense plugin & Rust daemon for VLESS+Reality, Hysteria2, AmneziaWG, residential exit-node failover, and self-service client management.
+- **[`os-rustdesk-server`](https://github.com/hongkongkiwi-home/opnsense-os-rustdesk-server)** — Native OPNsense plugin for managing a self-hosted RustDesk ID/rendezvous (`hbbs`) and relay (`hbbr`) server.
 
 ## License
 
-BSD-2-Clause. See [LICENSE](LICENSE).
+BSD-2-Clause. See [LICENSE](LICENSE). For release notes, contribution guidelines, and security reporting, see [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md).
