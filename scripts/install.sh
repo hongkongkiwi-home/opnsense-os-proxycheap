@@ -2,7 +2,7 @@
 # 1-line installer for os-proxycheap on OPNsense (run as root).
 set -eu
 
-REPO_URL="${PROXYCHEAP_REPO_URL:-https://github.com/hongkongkiwi-home/opnsense-os-proxycheap}"
+REPO_URL="${PROXYCHEAP_REPO_URL:-https://github.com/hongkongkiwi-opnsense/opnsense-os-proxycheap}"
 TMPDIR="$(mktemp -d /tmp/proxycheap-install.XXXXXX)"
 trap 'rm -rf "$TMPDIR"' EXIT
 
