@@ -8,7 +8,7 @@
 
 <p>
   <a href="https://github.com/hongkongkiwi-opnsense/opnsense-os-proxycheap/actions/workflows/release.yml"><img src="https://github.com/hongkongkiwi-opnsense/opnsense-os-proxycheap/actions/workflows/release.yml/badge.svg" alt="CI Status" /></a>
-  <a href="https://github.com/hongkongkiwi-opnsense/opnsense-os-proxycheap/releases"><img src="https://img.shields.io/github/v/release/hongkongkiwi-opnsense/opnsense-os-proxycheap?label=release" alt="Latest Release" /></a>
+  <a href="https://github.com/hongkongkiwi-opnsense/opnsense-os-proxycheap/releases/latest"><img src="https://img.shields.io/github/v/release/hongkongkiwi-opnsense/opnsense-os-proxycheap?label=release" alt="Latest Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-BSD--2--Clause-blue.svg" alt="License: BSD-2-Clause" /></a>
   <img src="https://img.shields.io/badge/OPNsense-24%20%2F%2025%20%2F%2026-D94F00.svg" alt="OPNsense 24 / 25 / 26" />
   <img src="https://img.shields.io/badge/FreeBSD-14%20%2F%2015%20amd64-AB2B28.svg" alt="FreeBSD 14 / 15 amd64" />
