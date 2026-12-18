@@ -1,0 +1,15 @@
+agent.meta.ai
+ai.meta.com
+api.meta.ai
+api.muse.ai
+auth.meta.ai
+auth.meta.com
+dev.meta.ai
+fbcdn.net
+hatch.meta.ai
+hatch.metaaivm.com
+meta.ai
+meta.com
+metaaivm.com
+muse.ai
+rupload.meta.ai

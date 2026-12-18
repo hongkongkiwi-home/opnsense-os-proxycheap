@@ -1,0 +1,13 @@
+{
+  "type": "field",
+  "domain": [
+    "domain:api.fireworks.ai",
+    "domain:app.fireworks.ai",
+    "domain:docs.fireworks.ai",
+    "domain:fireworks.ai",
+    "domain:nexus.fireworks.ai",
+    "domain:status.fireworks.ai",
+    "domain:us.api.fireworks.ai"
+  ],
+  "outboundTag": "proxy"
+}

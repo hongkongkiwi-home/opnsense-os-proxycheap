@@ -1,0 +1,3 @@
+eu.openrouter.ai
+openrouter.ai
+us.openrouter.ai

@@ -1,0 +1,21 @@
+{
+  "type": "field",
+  "domain": [
+    "domain:agent.meta.ai",
+    "domain:ai.meta.com",
+    "domain:api.meta.ai",
+    "domain:api.muse.ai",
+    "domain:auth.meta.ai",
+    "domain:auth.meta.com",
+    "domain:dev.meta.ai",
+    "domain:fbcdn.net",
+    "domain:hatch.meta.ai",
+    "domain:hatch.metaaivm.com",
+    "domain:meta.ai",
+    "domain:meta.com",
+    "domain:metaaivm.com",
+    "domain:muse.ai",
+    "domain:rupload.meta.ai"
+  ],
+  "outboundTag": "proxy"
+}

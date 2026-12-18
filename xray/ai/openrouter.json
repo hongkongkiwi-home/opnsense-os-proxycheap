@@ -1,0 +1,9 @@
+{
+  "type": "field",
+  "domain": [
+    "domain:eu.openrouter.ai",
+    "domain:openrouter.ai",
+    "domain:us.openrouter.ai"
+  ],
+  "outboundTag": "proxy"
+}

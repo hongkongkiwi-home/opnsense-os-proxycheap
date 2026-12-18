@@ -1,0 +1,30 @@
+[
+  {
+    "hostname": "api.fireworks.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "app.fireworks.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "docs.fireworks.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "fireworks.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "nexus.fireworks.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "status.fireworks.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "us.api.fireworks.ai",
+    "ip": ""
+  }
+]

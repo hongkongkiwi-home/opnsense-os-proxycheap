@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "rules": [
+    {
+      "domain_suffix": [
+        "api.fireworks.ai",
+        "app.fireworks.ai",
+        "docs.fireworks.ai",
+        "fireworks.ai",
+        "nexus.fireworks.ai",
+        "status.fireworks.ai",
+        "us.api.fireworks.ai"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "hostname": "agent.meta.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "ai.meta.com",
+    "ip": ""
+  },
+  {
+    "hostname": "api.meta.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "api.muse.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "auth.meta.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "auth.meta.com",
+    "ip": ""
+  },
+  {
+    "hostname": "dev.meta.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "fbcdn.net",
+    "ip": ""
+  },
+  {
+    "hostname": "hatch.meta.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "hatch.metaaivm.com",
+    "ip": ""
+  },
+  {
+    "hostname": "meta.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "meta.com",
+    "ip": ""
+  },
+  {
+    "hostname": "metaaivm.com",
+    "ip": ""
+  },
+  {
+    "hostname": "muse.ai",
+    "ip": ""
+  },
+  {
+    "hostname": "rupload.meta.ai",
+    "ip": ""
+  }
+]
