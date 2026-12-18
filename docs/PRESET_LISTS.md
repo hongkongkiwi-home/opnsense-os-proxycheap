@@ -6,7 +6,7 @@
 
 1. **GitHub Raw Mirror (`lists` branch)** — Automatically rebuilt weekly by `.github/workflows/update-lists.yml` from `lists/catalog.json` via `scripts/generate-lists.py`:
    ```text
-   https://raw.githubusercontent.com/hongkongkiwi-opnsense/opnsense-os-proxycheap/lists/<format>/<category>/<id>.<ext>
+   https://raw.githubusercontent.com/hongkongkiwi-selfhosted/opnsense-os-proxycheap/lists/<format>/<category>/<id>.<ext>
    ```
 2. **Local Daemon Sync** — `proxycheap-daemon sync-lists` caches referenced preset and custom lists under `/var/db/proxycheap/lists/<category>/<id>.txt` and tracks metadata in `/var/db/proxycheap/lists_meta.json`. When `os-stealth-tunnels` is installed, `lists.rs` also falls back to reading `/var/db/stealthtunnels/lists/` to avoid duplicating disk usage.
 

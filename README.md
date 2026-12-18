@@ -7,8 +7,8 @@
 **Native OPNsense plugin & lightweight Rust daemon (`proxycheap-daemon`) to authenticate with Proxy-Cheap, sync upstream SOCKS5/HTTP proxies, manage WAN IP whitelisting and rotation, monitor health/failover, and route LAN/VLAN/Alias traffic via FreeBSD PF + Xray-core.**
 
 <p>
-  <a href="https://github.com/hongkongkiwi-opnsense/opnsense-os-proxycheap/actions/workflows/release.yml"><img src="https://github.com/hongkongkiwi-opnsense/opnsense-os-proxycheap/actions/workflows/release.yml/badge.svg" alt="CI Status" /></a>
-  <a href="https://github.com/hongkongkiwi-opnsense/opnsense-os-proxycheap/releases/latest"><img src="https://img.shields.io/github/v/release/hongkongkiwi-opnsense/opnsense-os-proxycheap?label=release" alt="Latest Release" /></a>
+  <a href="https://github.com/hongkongkiwi-selfhosted/opnsense-os-proxycheap/actions/workflows/release.yml"><img src="https://github.com/hongkongkiwi-selfhosted/opnsense-os-proxycheap/actions/workflows/release.yml/badge.svg" alt="CI Status" /></a>
+  <a href="https://github.com/hongkongkiwi-selfhosted/opnsense-os-proxycheap/releases/latest"><img src="https://img.shields.io/github/v/release/hongkongkiwi-selfhosted/opnsense-os-proxycheap?label=release" alt="Latest Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-BSD--2--Clause-blue.svg" alt="License: BSD-2-Clause" /></a>
   <img src="https://img.shields.io/badge/OPNsense-24%20%2F%2025%20%2F%2026-D94F00.svg" alt="OPNsense 24 / 25 / 26" />
   <img src="https://img.shields.io/badge/FreeBSD-14%20%2F%2015%20amd64-AB2B28.svg" alt="FreeBSD 14 / 15 amd64" />
@@ -89,7 +89,7 @@ Cross-compiles `proxycheap-daemon` for FreeBSD `amd64` via [`scripts/build-freeb
 Run as `root` on OPNsense (installs `xray-core` if missing and compiles `proxycheap-daemon` from source when no prebuilt binary is bundled — requires `pkg install -y rust` on the router):
 
 ```sh
-fetch -o - https://raw.githubusercontent.com/hongkongkiwi-opnsense/opnsense-os-proxycheap/main/scripts/install.sh | sh
+fetch -o - https://raw.githubusercontent.com/hongkongkiwi-selfhosted/opnsense-os-proxycheap/main/scripts/install.sh | sh
 ```
 
 ### Option C — Build FreeBSD `.pkg` (`1.0.0`)
@@ -103,10 +103,10 @@ Run `scripts/build-pkg.sh` on FreeBSD/OPNsense to emit `dist/os-proxycheap-1.0.0
 
 ### Option D — OPNsense Package Repository (`opnsense-packages`, Once Released)
 
-Once a tagged `v*` release is published, `os-proxycheap` will be available through the unified [`hongkongkiwi-opnsense/opnsense-packages`](https://github.com/hongkongkiwi-opnsense/opnsense-packages) package repository:
+Once a tagged `v*` release is published, `os-proxycheap` will be available through the unified [`hongkongkiwi-selfhosted/opnsense-packages`](https://github.com/hongkongkiwi-selfhosted/opnsense-packages) package repository:
 
 ```sh
-fetch -o /tmp/bootstrap.sh https://github.com/hongkongkiwi-opnsense/opnsense-packages/releases/latest/download/bootstrap.sh && sh /tmp/bootstrap.sh
+fetch -o /tmp/bootstrap.sh https://github.com/hongkongkiwi-selfhosted/opnsense-packages/releases/latest/download/bootstrap.sh && sh /tmp/bootstrap.sh
 pkg install -y os-proxycheap
 ```
 
@@ -137,11 +137,11 @@ pkg delete os-proxycheap
 
 ## Related OPNsense Plugins
 
-Part of the [`hongkongkiwi-opnsense`](https://github.com/hongkongkiwi-opnsense) OPNsense plugin collection:
+Part of the [`hongkongkiwi-selfhosted`](https://github.com/hongkongkiwi-selfhosted) OPNsense plugin collection:
 
-- **[`opnsense-packages`](https://github.com/hongkongkiwi-opnsense/opnsense-packages)** — Unified signed FreeBSD/OPNsense `pkg` repository hosting `hongkongkiwi-opnsense` plugins.
-- **[`os-stealth-tunnels`](https://github.com/hongkongkiwi-opnsense/opnsense-os-stealth-tunnels)** — Unified OPNsense plugin & Rust daemon for VLESS+Reality, Hysteria2, AmneziaWG, residential exit-node failover, and self-service client management.
-- **[`os-rustdesk-server`](https://github.com/hongkongkiwi-opnsense/opnsense-os-rustdesk-server)** — Native OPNsense plugin for managing a self-hosted RustDesk ID/rendezvous (`hbbs`) and relay (`hbbr`) server.
+- **[`opnsense-packages`](https://github.com/hongkongkiwi-selfhosted/opnsense-packages)** — Unified signed FreeBSD/OPNsense `pkg` repository hosting `hongkongkiwi-selfhosted` plugins.
+- **[`os-stealth-tunnels`](https://github.com/hongkongkiwi-selfhosted/opnsense-os-stealth-tunnels)** — Unified OPNsense plugin & Rust daemon for VLESS+Reality, Hysteria2, AmneziaWG, residential exit-node failover, and self-service client management.
+- **[`os-rustdesk-server`](https://github.com/hongkongkiwi-selfhosted/opnsense-os-rustdesk-server)** — Native OPNsense plugin for managing a self-hosted RustDesk ID/rendezvous (`hbbs`) and relay (`hbbr`) server.
 
 ## License
 

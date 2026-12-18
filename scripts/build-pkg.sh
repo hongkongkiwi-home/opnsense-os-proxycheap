@@ -37,7 +37,7 @@ origin: "net/os-proxycheap"
 categories: ["net"]
 licenses: ["BSD2CLAUSE"]
 comment: "Proxy-Cheap account sync & policy routing plugin for OPNsense (PF + Xray-core)"
-www: "https://github.com/hongkongkiwi-opnsense/opnsense-os-proxycheap"
+www: "https://github.com/hongkongkiwi-selfhosted/opnsense-os-proxycheap"
 maintainer: "andy@starship.nexus"
 prefix: "/"
 abi: "${ABI}"
